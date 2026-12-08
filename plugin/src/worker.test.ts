@@ -295,3 +295,20 @@ test('accounts: panel-added keys live in Orca secrets, rotate, record usage and 
     rmSync(home, { recursive: true, force: true })
   }
 })
+
+test('the worker passes a secret checker: an Orca-only account is ready in the panel, panel-only for CLI/MCP', async () => {
+  const { addAccount, emptyStore, nextAccount, statusOf } = await import('./lib/accounts.mjs')
+  const { findProvider } = await import('./lib/account-providers.mjs')
+  const store = emptyStore()
+  const account = addAccount(store, await findProvider('groq'), { label: 'Panel', credentialType: 'orca', envKey: 'GROQ_API_KEY_PANEL' })
+  const reads: string[] = []
+  const withSecret = await main.panelCredentials({ secrets: { get: async (key: string) => { reads.push(key); return key === 'GROQ_API_KEY_PANEL' ? 'stored' : undefined } } } as never, store)
+  const withoutSecret = await main.panelCredentials({ secrets: { get: async () => undefined } } as never, store)
+  assert.deepEqual(reads, ['GROQ_API_KEY_PANEL'], 'only Orca-secret keys are read')
+  assert.equal(statusOf(account, { credentials: withSecret }), 'ready')
+  assert.equal(nextAccount(store, 'groq', { credentials: withSecret })?.id, account.id)
+  assert.equal(statusOf(account, { credentials: withoutSecret }), 'login-required')
+  assert.equal(nextAccount(store, 'groq', { credentials: withoutSecret }), null)
+  assert.equal(statusOf(account, { credentials: { env: {} } }), 'panel-only', 'the CLI/MCP view of the same account')
+  assert.equal(JSON.stringify(withSecret).includes('stored'), false, 'the checker keeps presence, not values')
+})

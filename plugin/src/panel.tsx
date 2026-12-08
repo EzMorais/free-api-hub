@@ -671,13 +671,14 @@ function keysTab(): OrcaNode {
 
 // ---------- accounts ----------
 
-const ACCOUNT_TONE: Record<string, Tone> = { ready: 'success', exhausted: 'danger', cooldown: 'warning', 'login-required': 'warning', disabled: 'neutral' }
-const ACCOUNT_LABEL: Record<string, string> = { ready: 'Ready', exhausted: 'Exhausted', cooldown: 'Cooldown', 'login-required': 'Needs login', disabled: 'Disabled' }
+const ACCOUNT_TONE: Record<string, Tone> = { ready: 'success', exhausted: 'danger', cooldown: 'warning', 'login-required': 'warning', 'panel-only': 'warning', disabled: 'neutral' }
+const ACCOUNT_LABEL: Record<string, string> = { ready: 'Ready', exhausted: 'Exhausted', cooldown: 'Cooldown', 'login-required': 'Needs login', 'panel-only': 'Panel only', disabled: 'Disabled' }
 
 function credentialText(account: AccountInfo): string {
   if (account.credential.type === 'cli') return `CLI ${account.credential.ref ?? ''}`.trim()
   if (account.credential.type === 'orca') return `Orca secret ${account.envKey}`
-  if (account.credential.type === 'env') return `.env ${account.envKey}`
+  // The panel cannot read .env; such accounts work from the CLI and MCP.
+  if (account.credential.type === 'env') return `.env ${account.envKey} (CLI/MCP)`
   return 'No credential yet'
 }
 

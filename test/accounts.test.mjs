@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFile, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import {
-  accountsByApi, accountsFile, addAccount, applyResets, describeAccount, emptyStore, humanDuration, listAccounts, loadAccounts, markUsed,
+  accountsByApi, accountsFile, addAccount, applyResets, credentialAvailability, describeAccount, emptyStore, humanDuration, listAccounts, loadAccounts, markUsed,
   nextAccount, parseDuration, removeAccount, resetAccount, saveAccounts, setActive, statusOf, summarizeAccounts, uniqueEnvKey, windowEnd
 } from '../lib/accounts.mjs'
 import { findProvider, loadProviderRegistry } from '../lib/account-providers.mjs'
@@ -66,7 +66,7 @@ test('limit 0 is never exhausted; cooldown overrides; rolling windows only reset
   markUsed(store, rolling.id, { used: 0, resetIn: 30e3, now: T0 })
   assert.equal(statusOf(rolling, { now: T0 + 30e3 }), 'ready', 'the provider-reported reset frees it')
   assert.equal(statusOf({ ...rolling, disabled: true }, { now: T0 }), 'disabled')
-  assert.equal(statusOf(rolling, { now: T0 + 30e3, hasCredential: false }), 'login-required')
+  assert.equal(statusOf(rolling, { now: T0 + 30e3, credentials: { env: {} } }), 'login-required', 'an env account without its key')
 })
 
 test('env keys are unique per account and an explicit duplicate is refused', () => {
@@ -82,6 +82,8 @@ test('env keys are unique per account and an explicit duplicate is refused', () 
   assert.equal(addAccount(store, groq, { label: 'A', now: T0 }).id, 'groq-a-2', 'ids stay unique too')
 })
 
+const KEYS = { env: { GROQ_API_KEY: 'k1', GROQ_API_KEY_2: 'k2', GROQ_API_KEY_3: 'k3' } }
+
 test('next rotates to the least recently used ready account, skipping the active one', () => {
   const store = emptyStore()
   const a = addAccount(store, groq, { label: 'A', window: { unit: 'hour', limit: 10 }, now: T0 })
@@ -90,20 +92,20 @@ test('next rotates to the least recently used ready account, skipping the active
   assert.equal(store.active.groq, a.id, 'the first account becomes active')
   markUsed(store, a.id, { now: T0 + 1 })
   markUsed(store, b.id, { used: 5, now: T0 + 2 })
-  assert.equal(nextAccount(store, 'groq', { now: T0 + 3 }).id, c.id, 'never used comes first')
+  assert.equal(nextAccount(store, 'groq', { now: T0 + 3, credentials: KEYS }).id, c.id, 'never used comes first')
   markUsed(store, c.id, { used: 9, now: T0 + 3 })
-  assert.equal(nextAccount(store, 'groq', { now: T0 + 4 }).id, b.id, 'oldest use next; the active one is skipped')
-  assert.equal(nextAccount(store, 'groq', { now: T0 + 4, keepActive: true }).id, a.id, 'keepActive keeps a ready active')
+  assert.equal(nextAccount(store, 'groq', { now: T0 + 4, credentials: KEYS }).id, b.id, 'oldest use next; the active one is skipped')
+  assert.equal(nextAccount(store, 'groq', { now: T0 + 4, keepActive: true, credentials: KEYS }).id, a.id, 'keepActive keeps a ready active')
   markUsed(store, b.id, { used: 5, now: T0 + 5 })
   markUsed(store, c.id, { used: 1, now: T0 + 6 })
-  assert.equal(nextAccount(store, 'groq', { now: T0 + 7 }).id, a.id, 'only the active one is still ready')
+  assert.equal(nextAccount(store, 'groq', { now: T0 + 7, credentials: KEYS }).id, a.id, 'only the active one is still ready')
   markUsed(store, a.id, { used: 9, now: T0 + 8 })
-  assert.equal(nextAccount(store, 'groq', { now: T0 + 9 }), null)
+  assert.equal(nextAccount(store, 'groq', { now: T0 + 9, credentials: KEYS }), null)
   setActive(store, 'groq', b.id)
   assert.equal(store.active.groq, b.id)
   assert.throws(() => setActive(store, 'github', b.id), /belongs to groq/)
   resetAccount(store, c.id)
-  assert.equal(nextAccount(store, 'groq', { now: T0 + 10 }).id, c.id)
+  assert.equal(nextAccount(store, 'groq', { now: T0 + 10, credentials: KEYS }).id, c.id)
   removeAccount(store, b.id)
   assert.notEqual(store.active.groq, b.id, 'removing the active account hands over')
   const summary = summarizeAccounts(store, { now: T0 + 10 })
@@ -141,9 +143,37 @@ test('describeAccount and accountsByApi expose status and timers but never value
   assert.equal(described.status, 'exhausted')
   assert.equal(described.resetIn, '23h')
   assert.equal(described.active, true)
-  const byApi = accountsByApi(store, registry, { now: T0, hasCredential: () => true })
+  const byApi = accountsByApi(store, registry, { now: T0, credentials: KEYS })
   assert.deepEqual(Object.keys(byApi), ['groq'])
   assert.equal(byApi.groq[0].status, 'exhausted')
   assert.equal(listAccounts(store, 'groq').length, 1)
   assert.doesNotMatch(JSON.stringify({ described, byApi }), /gsk_|secret-value/)
+})
+
+test('credential availability is explicit per surface; Orca-only accounts are panel-only outside the plugin', () => {
+  const store = emptyStore()
+  const envAccount = addAccount(store, groq, { label: 'Env', now: T0 })
+  const orcaAccount = addAccount(store, groq, { label: 'Panel', credentialType: 'orca', now: T0 })
+  const gh = addAccount(store, github, { label: 'Main', now: T0 })
+  const none = addAccount(store, groq, { label: 'None', credentialType: 'none', now: T0 })
+  const cli = { env: {} }
+  assert.deepEqual(credentialAvailability(envAccount, cli), { available: false, credential: 'env', reason: 'env-missing' })
+  assert.deepEqual(credentialAvailability(envAccount, { env: { GROQ_API_KEY: 'x' } }), { available: true, credential: 'env', source: 'env' })
+  assert.deepEqual(credentialAvailability(orcaAccount, cli), { available: false, credential: 'orca', reason: 'orca-secret', store: 'orca' })
+  assert.deepEqual(credentialAvailability(orcaAccount, { env: { [orcaAccount.envKey]: 'x' } }), { available: true, credential: 'orca', source: 'env' }, 'the same key in .env makes it usable')
+  assert.equal(credentialAvailability(orcaAccount, { hasSecret: () => true }).available, true)
+  assert.deepEqual(credentialAvailability(orcaAccount, { hasSecret: () => false }), { available: false, credential: 'orca', reason: 'orca-secret-missing' })
+  assert.equal(credentialAvailability(envAccount, { hasSecret: () => false, envAccounts: 'trust' }).available, true, 'the panel shows .env accounts by their timers')
+  assert.equal(credentialAvailability(gh, cli).available, true)
+  assert.equal(credentialAvailability(none, cli).available, false)
+  assert.equal(statusOf(orcaAccount, { now: T0, credentials: cli }), 'panel-only')
+  assert.equal(statusOf(orcaAccount, { now: T0, credentials: { hasSecret: () => false } }), 'login-required')
+  assert.equal(statusOf(orcaAccount, { now: T0, credentials: { hasSecret: () => true } }), 'ready')
+  setActive(store, 'groq', orcaAccount.id)
+  assert.equal(nextAccount(store, 'groq', { now: T0, credentials: cli }), null, 'neither the env account without a key nor the Orca-only one')
+  assert.equal(nextAccount(store, 'groq', { now: T0, credentials: { hasSecret: () => true } }).id, orcaAccount.id, 'the panel can use it')
+  assert.equal(summarizeAccounts(store, { now: T0, credentials: cli })['panel-only'], 1)
+  assert.throws(() => nextAccount(store, 'groq', { now: T0 }), /needs credentials/)
+  assert.throws(() => accountsByApi(store, { providers: [] }, { now: T0 }), /needs credentials/)
+  assert.equal(describeAccount(orcaAccount, store, { now: T0, credentials: cli }).availability.reason, 'orca-secret')
 })

@@ -31,7 +31,10 @@ export interface HealthState { generatedAt: string | null; summary: HealthSummar
 /** Only the key name, whether Orca holds a value, and the APIs that use it; never the value. */
 export interface KeyItem { envKey: string; configured: boolean; apis: readonly string[] }
 export interface PickCandidate { id: string; name: string; capability: string; score: number; reasons: readonly string[]; why: string; envKey: string | null; ready: boolean; health: string | null; baseUrl: string | null; docsUrl: string | null; account?: { id: string; label: string; resetAt: string | null }; accounts?: readonly { id: string; status: AccountStatus; resetAt: string | null }[] }
-export type AccountStatus = 'ready' | 'exhausted' | 'cooldown' | 'login-required' | 'disabled'
+/** `panel-only` appears only in CLI/MCP output (key only in Orca secrets); the panel can read those secrets. */
+export type AccountStatus = 'ready' | 'exhausted' | 'cooldown' | 'login-required' | 'panel-only' | 'disabled'
+/** Whether the surface that computed the status can use the credential now; never a value. */
+export interface CredentialAvailability { available: boolean; credential: CredentialType; source?: 'env' | 'env-unchecked' | 'cli' | 'orca'; reason?: 'env-missing' | 'orca-secret' | 'orca-secret-missing' | 'no-credential'; store?: 'orca' }
 export type CredentialType = 'env' | 'orca' | 'cli' | 'none'
 /** One account profile plus computed status and timers. Never contains a secret. */
 export interface AccountInfo {
@@ -40,10 +43,11 @@ export interface AccountInfo {
   window: { unit: string; limit: number; used: number; tokens: number; startedAt: string | null; resetAt: string | null; cooldownUntil: string | null }
   disabled: boolean; loginRequired: boolean; createdAt: string | null; lastUsedAt: string | null; notes: string
   status: AccountStatus; active: boolean; usage: string; resetIn: string | null; resetInMs: number | null
+  availability?: CredentialAvailability | null
 }
 /** Registry facts the panel needs: no paths, no tokens. */
 export interface AccountProviderInfo { id: string; name: string; kind: 'api-key' | 'cli' | 'oauth'; envKey: string | null; signupUrl: string | null; login: readonly string[] | null; cli: string | null; notes: string }
-export interface AccountsSummary { total: number; ready: number; exhausted: number; cooldown: number; 'login-required': number; disabled: number; nextResetAt: string | null; nextResetIn: string | null }
+export interface AccountsSummary { total: number; ready: number; exhausted: number; cooldown: number; 'login-required': number; 'panel-only'?: number; disabled: number; nextResetAt: string | null; nextResetIn: string | null }
 export interface AccountsState { file: string; summary: AccountsSummary; accounts: AccountInfo[]; providers: AccountProviderInfo[] }
 export interface AccountNext { provider: string; account: AccountInfo | null; switched: boolean; exportAs: string | null; nextReadyIn: string | null }
 export interface PickResult { task: string; capabilities: readonly string[]; chosen: PickCandidate | null; fallback: readonly PickCandidate[]; skipped: readonly { id: string; reason: string }[] }

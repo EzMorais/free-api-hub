@@ -132,3 +132,67 @@ test('pick uses account readiness, names the account and moves on when it is exh
   assert.equal(skipped.accounts[0].status, 'exhausted')
   assert.ok(Date.parse(skipped.accounts[0].resetAt) > Date.now())
 })
+
+// Regression (Phase 5b audit): a key kept only in Orca's plugin secrets is invisible to the CLI
+// and MCP, so neither may pick or activate that account until the key is also in .env.
+test('an Orca-secret-only account is panel-only for CLI and MCP until its key is in .env', async () => {
+  const { env, run, envFile } = session('panel-only')
+  const { addAccount, emptyStore, saveAccounts, accountsFile } = await import('../lib/accounts.mjs')
+  const { findProvider } = await import('../lib/account-providers.mjs')
+  const store = emptyStore()
+  const account = addAccount(store, await findProvider('groq'), { label: 'Panel', credentialType: 'orca', envKey: 'GROQ_API_KEY_PANEL' })
+  await saveAccounts(store, { file: accountsFile(env) })
+  const cliNext = () => { const result = run('next', 'groq', '--json'); return { status: result.status, body: JSON.parse(result.stdout) } }
+  const cliPick = () => { const result = spawnSync(process.execPath, [cli, 'pick', 'fast chat llm', '--json'], { env, encoding: 'utf8', timeout: 20000 }); assert.equal(result.status, 0, result.stderr); return JSON.parse(result.stdout) }
+  const mcp = (server) => {
+    const calls = [
+      { jsonrpc: '2.0', id: 'next', method: 'tools/call', params: { name: 'free_apis_account_next', arguments: { provider: 'groq' } } },
+      { jsonrpc: '2.0', id: 'pick', method: 'tools/call', params: { name: 'free_apis_pick', arguments: { task: 'fast chat llm' } } },
+      { jsonrpc: '2.0', id: 'list', method: 'tools/call', params: { name: 'free_apis_accounts', arguments: { provider: 'groq' } } }
+    ]
+    const result = spawnSync(process.execPath, [server], { env, input: calls.map((call) => JSON.stringify(call)).join('\n') + '\n', encoding: 'utf8', timeout: 20000 })
+    assert.equal(result.status, 0, result.stderr)
+    return Object.fromEntries(result.stdout.trim().split(/\r?\n/).map((line) => JSON.parse(line)).map((reply) => [reply.id, reply.result.structuredContent]))
+  }
+  const servers = [path.join(root, 'mcp', 'server.mjs'), path.join(root, 'plugin', 'mcp', 'server.mjs')]
+
+  const listed = JSON.parse(run('list', '--json').stdout)
+  assert.equal(listed[0].status, 'panel-only')
+  assert.deepEqual(listed[0].availability, { available: false, credential: 'orca', reason: 'orca-secret', store: 'orca' })
+  const next = cliNext()
+  assert.equal(next.status, 1, 'no ready account')
+  assert.equal(next.body.account, null)
+  assert.deepEqual(next.body.unavailable, [{ id: account.id, status: 'panel-only', envKey: 'GROQ_API_KEY_PANEL', store: 'orca' }])
+  assert.match(run('next', 'groq').stdout, /only the plugin panel can read; add GROQ_API_KEY_PANEL to \.env/)
+  const picked = cliPick()
+  assert.notEqual(picked.chosen?.id, 'groq')
+  const skipped = picked.skipped.find((item) => item.id === 'groq')
+  assert.match(skipped.reason, /^no ready account \(panel-only\)/)
+  assert.equal(skipped.accounts[0].status, 'panel-only')
+  const use = run('use', 'groq', account.id)
+  assert.equal(use.status, 0)
+  assert.match(use.stderr, /Warning: .*Orca secrets/, 'explicit use is allowed but warns')
+  for (const server of servers) {
+    const replies = mcp(server)
+    assert.equal(replies.next.account, null, server)
+    assert.equal(replies.next.unavailable[0].status, 'panel-only', server)
+    assert.notEqual(replies.pick.chosen?.id, 'groq', server)
+    assert.equal(replies.pick.skipped.find((item) => item.id === 'groq').accounts[0].status, 'panel-only', server)
+    assert.equal(replies.list.accounts[0].status, 'panel-only', server)
+    assert.equal(replies.list.summary['panel-only'], 1, server)
+  }
+
+  // The same key in .env makes it usable from the CLI and MCP.
+  await (await import('node:fs/promises')).writeFile(envFile, 'GROQ_API_KEY_PANEL=not-a-real-key\n')
+  const after = cliNext()
+  assert.equal(after.status, 0)
+  assert.equal(after.body.account.id, account.id)
+  assert.equal(after.body.account.status, 'ready')
+  assert.equal(cliPick().chosen.id, 'groq')
+  for (const server of servers) {
+    const replies = mcp(server)
+    assert.equal(replies.next.account.id, account.id, server)
+    assert.equal(replies.pick.chosen.id, 'groq', server)
+  }
+  assert.doesNotMatch(JSON.stringify([listed, next, after]), /not-a-real-key/, 'values are never echoed')
+})

@@ -47,6 +47,6 @@ node free-api-hub/cli/hub.mjs account mark groq-work --cooldown 60s   # after HT
 node free-api-hub/cli/hub.mjs account mark groq-work --used 1 --reset-in 2h
 ```
 
-MCP: `free_apis_accounts`, `free_apis_account_next`, `free_apis_account_mark`, `free_apis_account_paths`. They never return key values. Use only accounts the user owns; do not create accounts to get around a provider's limits.
+MCP: `free_apis_accounts`, `free_apis_account_next`, `free_apis_account_mark`, `free_apis_account_paths`. They never return key values. A `panel-only` account keeps its key only in Orca secrets, which the CLI and MCP cannot read; it is never auto-selected until the user also puts the key in `.env`. Use only accounts the user owns; do not create accounts to get around a provider's limits.
 
 `pick` scores every API's recorded `bestFor` strengths for the matched capability, prefers ready keys and successful probes, and returns `{ task, capabilities, chosen, fallback, skipped }`. List and search are paginated; use `--limit` and `--offset`. `check` uses a six-hour cache unless `--force` is set. `env` prints key names with empty values only; keep credentials in process environment, a private `.env`, or Orca secrets. Never commit `.env` or paste secret values into output.

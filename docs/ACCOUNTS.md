@@ -12,7 +12,7 @@ The pool is for accounts you are entitled to use, for example a personal and a w
 | Account | One profile for one provider in `~/.free-api-hub/accounts.json`: a label, a credential reference, a quota window and timers. |
 | Credential reference | Where the secret lives. `env`: a variable in the CLI `.env` or the process environment. `orca`: an Orca plugin secret (written by the panel). `cli`: the CLI's own login. `none`: nothing yet. The store never holds a secret value. |
 | Active account | The account a provider uses now. `account next` and `account auto` change it. |
-| Status | Computed on every read, never stored: `ready`, `exhausted`, `cooldown`, `login-required`, `disabled`. |
+| Status | Computed on every read, never stored: `ready`, `exhausted`, `cooldown`, `login-required`, `panel-only`, `disabled`. |
 
 ## Account store
 
@@ -59,7 +59,7 @@ Env keys are unique per account. The first account of a provider gets the provid
 - `--reset-in <duration>` replaces `resetAt` with the reset the provider reported (for example from a `Retry-After` or `x-ratelimit-reset` header).
 - `--cooldown <duration>` pauses the account, for example after HTTP 429. While it runs the status is `cooldown`, whatever the usage.
 
-Status order: `disabled`, then `login-required` (pending sign-up, no credential, or an `env`/`orca` secret that is missing right now), then `cooldown`, then `exhausted` (`limit > 0` and `used >= limit` before `resetAt`), else `ready`.
+Status order: `disabled`, then `login-required` (pending sign-up, no credential, or a key this surface should see but does not), then `panel-only` (CLI and MCP only: the key is only in Orca secrets, see [Who sees which credential](#who-sees-which-credential)), then `cooldown`, then `exhausted` (`limit > 0` and `used >= limit` before `resetAt`), else `ready`.
 
 Durations: `90s`, `15m`, `2h`, `1d`, `1w`, `2h30m`; a bare number is seconds. Text output shows human durations (`2h 13m`); `--json` adds ISO times (`resetAt`, `cooldownUntil`) and `resetInMs`.
 
@@ -92,7 +92,18 @@ node cli/hub.mjs account next groq --json                    # no ready account 
 - Accounts never cancel a fresh failed probe, and stale probes are still not scored.
 - Without an account store, selection is exactly what it was before.
 
-An `env` account counts only while its variable is set. `cli` and `orca` accounts trust their stored status in the CLI and MCP server (the CLI cannot read Orca secrets); the plugin checks Orca secrets directly.
+### Who sees which credential
+
+Every surface uses one rule, `credentialAvailability` in `lib/accounts.mjs`, but each surface sees different stores:
+
+| Credential type | CLI and MCP server (see `.env` plus the process environment, and CLI logins) | Plugin panel (sees Orca's encrypted plugin secrets) |
+| --- | --- | --- |
+| `env` | Available while its env key is set. Otherwise `login-required`. | Shown by its timers; the panel cannot read `.env`, so the credential reads `.env KEY (CLI/MCP)`. |
+| `cli` | Available; the CLI keeps its own login (`account discover` checks it). | Same. |
+| `orca` | **`panel-only`**: listed, never picked by `pick`, `account next`/`auto`, `free_apis_pick` or `free_apis_account_next`. It becomes available as soon as the same env key is also set in `.env` or the environment. | Available while `orca.secrets.get(envKey)` returns a value; otherwise `login-required`. |
+| `none` | Never available (`login-required`). | Same. |
+
+So a key you saved only in the panel is not auto-selected by the CLI or MCP until you also put it in `.env`. `account use` can still make a `panel-only` account active on purpose, and warns that the CLI cannot use it. `account next` and `free_apis_account_next` list such accounts under `unavailable` with `status: "panel-only"` and `store: "orca"`; `pick` names the status in the skip reason (`no ready account (panel-only) · missing GROQ_API_KEY`). Every described account carries `availability: { available, credential, source | reason, store? }`, never a value.
 
 ## Credential paths and known CLIs
 
@@ -147,7 +158,7 @@ The **Accounts** tab (after Keys) lists each account with its provider, status, 
 | Tool | Input | Returns |
 | --- | --- | --- |
 | `free_apis_accounts` | `{ provider? }` | `{ file, summary, accounts }` with status and timers |
-| `free_apis_account_next` | `{ provider }` | the next ready account (now active), `envKey`, `exportAs`, `resetAt` |
+| `free_apis_account_next` | `{ provider }` | the next ready account (now active), `envKey`, `exportAs`, `resetAt`; with none ready, `nextReadyIn` and `unavailable` (panel-only accounts) |
 | `free_apis_account_mark` | `{ account, used?, tokens?, resetInSeconds?, cooldownSeconds? }` | the updated account |
 | `free_apis_account_paths` | `{ provider? }` | credential paths, installed/exists flags, login commands |
 
@@ -167,4 +178,4 @@ No tool returns a secret value.
 - OAuth device-flow and browser logins (`gh auth login --web`, `az login`, `wrangler login`) need an interactive terminal; `account login` refuses to start without one.
 - Usage is what you record (`account mark`, `free_apis_account_mark`, the panel). The hub does not watch your API traffic, so counts drift unless the caller marks each use or passes the provider's reported reset.
 - Imported short-lived tokens (Azure access tokens, `gh` tokens revoked later) expire; re-import when a call fails with 401.
-- Orca-secret accounts are invisible to the CLI and MCP server, and `.env` accounts are trusted by the plugin without reading `.env`.
+- Each surface sees only its own stores (see [Who sees which credential](#who-sees-which-credential)): a key saved only in Orca secrets is `panel-only` for the CLI and MCP, and the panel shows `.env` accounts by their timers without reading `.env`.

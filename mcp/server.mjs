@@ -61,35 +61,37 @@ async function assertProvider(id) {
   return provider
 }
 
-// Env-backed accounts count only while their env var is set; others trust their status.
-async function credentialCheck() {
-  const env = await readEnv(hubRoot)
-  return (account) => (account.credential.type === 'env' ? Boolean(String(env[account.envKey] ?? '').trim()) : undefined)
+// Same view as the CLI: .env plus the process env and CLI logins. Orca-secret accounts are
+// panel-only here unless their key is also in env (lib/accounts.mjs credentialAvailability).
+async function serverCredentials() {
+  return { env: await readEnv(hubRoot) }
 }
 
 async function callTool(name, input = {}) {
   if (name === 'free_apis_accounts') {
     await assertProvider(input.provider)
     const now = Date.now()
-    const hasCredential = await credentialCheck()
+    const credentials = await serverCredentials()
     const store = await loadAccounts({ now })
-    return { file: accountsFile(), summary: summarizeAccounts(store, { now, hasCredential }), accounts: listAccounts(store, input.provider).map((account) => describeAccount(account, store, { now, hasCredential: hasCredential(account) })) }
+    return { file: accountsFile(), summary: summarizeAccounts(store, { now, credentials }), accounts: listAccounts(store, input.provider).map((account) => describeAccount(account, store, { now, credentials })) }
   }
   if (name === 'free_apis_account_next') {
     const provider = await assertProvider(input.provider)
     const now = Date.now()
-    const hasCredential = await credentialCheck()
+    const credentials = await serverCredentials()
     const store = await loadAccounts({ now })
     if (!listAccounts(store, provider.id).length) throw new ToolInputError(`No ${provider.id} accounts; add one with: node cli/hub.mjs account add ${provider.id}`)
     const previous = store.active[provider.id] ?? null
-    const chosen = nextAccount(store, provider.id, { now, hasCredential })
+    const chosen = nextAccount(store, provider.id, { now, credentials })
     if (!chosen) {
-      const waiting = listAccounts(store, provider.id).map((account) => describeAccount(account, store, { now, hasCredential: hasCredential(account) })).filter((item) => item.resetInMs !== null).sort((a, b) => a.resetInMs - b.resetInMs)[0]
-      return { provider: provider.id, account: null, nextReadyIn: waiting?.resetIn ?? null, nextReadyAccount: waiting?.id ?? null }
+      const described = listAccounts(store, provider.id).map((account) => describeAccount(account, store, { now, credentials }))
+      const waiting = described.filter((item) => item.resetInMs !== null).sort((a, b) => a.resetInMs - b.resetInMs)[0]
+      const unavailable = described.filter((item) => item.status === 'panel-only').map((item) => ({ id: item.id, status: item.status, envKey: item.envKey, store: 'orca', hint: `Key only in Orca secrets; add ${item.envKey} to .env to use it here` }))
+      return { provider: provider.id, account: null, nextReadyIn: waiting?.resetIn ?? null, nextReadyAccount: waiting?.id ?? null, unavailable }
     }
     store.active[provider.id] = chosen.id
     await saveAccounts(store)
-    const described = describeAccount(chosen, store, { now, hasCredential: hasCredential(chosen) })
+    const described = describeAccount(chosen, store, { now, credentials })
     return { provider: provider.id, switched: chosen.id !== previous, account: { id: described.id, label: described.label, status: described.status, resetAt: described.window.resetAt, resetIn: described.resetIn, usage: described.usage }, envKey: chosen.envKey, exportAs: provider.envKey ?? chosen.envKey, credential: chosen.credential.type }
   }
   if (name === 'free_apis_account_mark') {
@@ -98,8 +100,7 @@ async function callTool(name, input = {}) {
     if (!findAccount(store, input.account)) throw new ToolInputError(`Unknown account "${input.account}"; list them with free_apis_accounts`)
     const account = markUsed(store, input.account, { used: input.used ?? 1, tokens: input.tokens ?? 0, resetIn: input.resetInSeconds === undefined ? undefined : input.resetInSeconds * 1000, cooldown: input.cooldownSeconds === undefined ? undefined : input.cooldownSeconds * 1000, now })
     await saveAccounts(store)
-    const hasCredential = await credentialCheck()
-    return describeAccount(account, store, { now, hasCredential: hasCredential(account) })
+    return describeAccount(account, store, { now, credentials: await serverCredentials() })
   }
   if (name === 'free_apis_account_paths') {
     await assertProvider(input.provider)

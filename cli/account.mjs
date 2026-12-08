@@ -36,8 +36,10 @@ export async function runAccount({ positional, options, root, output, UsageError
   const json = Boolean(options.json)
   const now = Date.now()
   const env = await readEnv(root)
-  const hasCredential = (account) => (account.credential.type === 'env' ? Boolean(String(env[account.envKey] ?? '').trim()) : undefined)
-  const describe = (account, store) => describeAccount(account, store, { now, hasCredential: hasCredential(account) })
+  // The CLI sees .env plus the process env and CLI logins, never Orca's plugin secrets.
+  const credentials = { env }
+  const describe = (account, store) => describeAccount(account, store, { now, credentials })
+  const panelOnlyHint = (account) => `${account.id} keeps its key in Orca secrets, which only the plugin panel can read; add ${account.envKey} to .env (or the environment) to use it from the CLI and MCP`
   const provider = async (id) => {
     if (!id) throw new UsageError(`account ${sub} requires a provider (see: account paths)`)
     const found = await findProvider(id)
@@ -96,13 +98,14 @@ export async function runAccount({ positional, options, root, output, UsageError
     const store = await loadAccounts({ file, now })
     const items = listAccounts(store, sub === 'list' ? rest[0] : undefined).map((account) => describe(account, store))
     if (sub === 'status') {
-      const summary = summarizeAccounts(store, { now, hasCredential })
+      const summary = summarizeAccounts(store, { now, credentials })
       if (json) return output({ file, ...summary, accounts: items }, true)
       if (!items.length) return output(`No accounts yet (${file}). Add one: account add <provider> --key <value>, or account discover.`)
-      return output(`${summary.total} accounts: ${summary.ready} ready, ${summary.exhausted} exhausted, ${summary.cooldown} cooldown, ${summary['login-required']} need login, ${summary.disabled} disabled${summary.nextResetIn ? ` · next reset in ${summary.nextResetIn}` : ''}\n\n${accountRows(items)}`)
+      return output(`${summary.total} accounts: ${summary.ready} ready, ${summary.exhausted} exhausted, ${summary.cooldown} cooldown, ${summary['login-required']} need login, ${summary['panel-only']} panel-only, ${summary.disabled} disabled${summary.nextResetIn ? ` · next reset in ${summary.nextResetIn}` : ''}\n\n${accountRows(items)}`)
     }
     if (json) return output(items, true)
-    return output(items.length ? `${accountRows(items)}\n\n* = active. Store: ${file}` : `No accounts${rest[0] ? ` for ${rest[0]}` : ''} (${file}).`)
+    const panelNote = items.some((item) => item.status === 'panel-only') ? '\npanel-only = key only in Orca secrets; the CLI and MCP skip it until the key is also in .env.' : ''
+    return output(items.length ? `${accountRows(items)}\n\n* = active. Store: ${file}${panelNote}` :`No accounts${rest[0] ? ` for ${rest[0]}` : ''} (${file}).`)
   }
 
   if (sub === 'add' || sub === 'signup') {
@@ -175,7 +178,10 @@ export async function runAccount({ positional, options, root, output, UsageError
     setActive(store, rest[0], rest[1])
     await saveAccounts(store, { file })
     const described = describe(findAccount(store, rest[1]), store)
-    return output(json ? described : `Active ${rest[0]} account: ${rest[1]} (${described.status}).`, json)
+    // An explicit choice is allowed, but say when the CLI cannot actually use it.
+    const warning = described.status === 'panel-only' ? `Warning: ${panelOnlyHint(described)}.` : null
+    if (warning && !json) process.stderr.write(`${warning}\n`)
+    return output(json ? { ...described, warning } : `Active ${rest[0]} account: ${rest[1]} (${described.status}).`, json)
   }
 
   if (sub === 'next' || sub === 'auto') {
@@ -184,16 +190,17 @@ export async function runAccount({ positional, options, root, output, UsageError
     if (!listAccounts(store, record.id).length) throw new Error(`No ${record.id} accounts; add one with account add ${record.id}`)
     const active = findAccount(store, store.active[record.id])
     const keep = sub === 'auto' || options['keep-active']
-    const activeReady = active && statusOf(active, { now, hasCredential: hasCredential(active) }) === 'ready'
-    const chosen = keep && activeReady ? active : nextAccount(store, record.id, { now, keepActive: Boolean(keep), hasCredential })
+    const activeReady = active && statusOf(active, { now, credentials }) === 'ready'
+    const chosen = keep && activeReady ? active : nextAccount(store, record.id, { now, keepActive: Boolean(keep), credentials })
     if (chosen) store.active[record.id] = chosen.id
     await saveAccounts(store, { file })
     const described = chosen ? describe(chosen, store) : null
     const waiting = listAccounts(store, record.id).map((account) => describe(account, store)).filter((item) => item.resetInMs !== null).sort((a, b) => a.resetInMs - b.resetInMs)[0] ?? null
-    const result = { provider: record.id, switched: Boolean(chosen) && chosen.id !== active?.id, account: described && { id: described.id, label: described.label, status: described.status, envKey: described.envKey, resetAt: described.window.resetAt, resetIn: described.resetIn }, nextReadyAt: chosen ? null : waiting?.window.cooldownUntil ?? waiting?.window.resetAt ?? null, nextReadyIn: chosen ? null : waiting?.resetIn ?? null }
+    const panelOnly = listAccounts(store, record.id).map((account) => describe(account, store)).filter((item) => item.status === 'panel-only')
+    const result ={ provider: record.id, switched: Boolean(chosen) && chosen.id !== active?.id, account: described && { id: described.id, label: described.label, status: described.status, envKey: described.envKey, resetAt: described.window.resetAt, resetIn: described.resetIn }, nextReadyAt: chosen ? null : waiting?.window.cooldownUntil ?? waiting?.window.resetAt ?? null, nextReadyIn: chosen ? null : waiting?.resetIn ?? null, unavailable: panelOnly.map((item) => ({ id: item.id, status: item.status, envKey: item.envKey, store: 'orca' })) }
     if (!chosen) process.exitCode = 1
     if (json) return output(result, true)
-    if (!chosen) return output(`No ready ${record.id} account.${waiting ? ` The next one frees up in ${waiting.resetIn} (${waiting.id}).` : ''}`)
+    if (!chosen) return output(`No ready ${record.id} account.${waiting ? ` The next one frees up in ${waiting.resetIn} (${waiting.id}).` : ''}${panelOnly.map((item) => `\n${panelOnlyHint(item)}.`).join('')}`)
     const lines = [`${result.switched ? 'Switched to' : 'Keeping'} ${chosen.id} (${chosen.label}) · ${chosen.envKey ?? `CLI ${chosen.credential.ref}`}${described.resetIn ? ` · resets in ${described.resetIn}` : ''}`]
     if (sub === 'auto' && options.env) lines.push(...shellLines(record, chosen, env, false))
     return output(lines.join('\n'))

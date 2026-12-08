@@ -363,13 +363,13 @@ export function openUrl(url, { platform = process.platform } = {}) {
 // ---------- selection ----------
 
 // Accounts for lib/select.mjs, keyed by API id, or null when the store is empty or missing
-// (selection then behaves exactly as before accounts existed). An env-backed account counts
-// only while its env var is set; CLI and Orca-secret accounts trust their stored status.
-export async function loadSelectionAccounts({ env = {}, now = Date.now(), file, registryFile, hasCredential } = {}) {
+// (selection then behaves exactly as before accounts existed). `credentials` defaults to the
+// CLI/MCP view, { env }: an env account counts while its key is set, an Orca-secret account
+// only when the same key is also in env (otherwise it is panel-only), a CLI account always.
+export async function loadSelectionAccounts({ env = {}, now = Date.now(), file, registryFile, credentials } = {}) {
   let store
   try { store = await loadAccounts({ file: file ?? accountsFile(), now }) } catch { return null }
   if (!store.accounts.length) return null
   const registry = await loadProviderRegistry(registryFile ? { file: registryFile } : {})
-  const check = hasCredential ?? ((account) => (account.credential.type === 'env' ? Boolean(String(env[account.envKey] ?? '').trim()) : undefined))
-  return accountsByApi(store, registry, { now, hasCredential: check })
+  return accountsByApi(store, registry, { now, credentials: credentials ?? { env } })
 }

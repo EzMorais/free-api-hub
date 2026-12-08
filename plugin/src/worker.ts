@@ -111,23 +111,25 @@ type Store = Awaited<ReturnType<typeof loadAccounts>>
 type StoredAccount = Store['accounts'][number]
 type Registry = { providers: (AccountProviderInfo & { apiIds: string[]; defaultWindow: { unit: string; limit: number }; login: { command: string[] } | null })[] }
 
-// Orca-secret accounts are ready only while their secret exists. Env (.env) and CLI accounts
-// live outside Orca, so the worker trusts their stored status.
-async function credentialCheck(orca: OrcaWorkerApi, store: Store): Promise<(account: StoredAccount) => boolean | undefined> {
-  const orcaKeys = [...new Set(store.accounts.filter((account) => account.credential.type === 'orca' && account.envKey).map((account) => account.envKey as string))]
+// The panel's credential view (lib/accounts.mjs credentialAvailability): an Orca-secret account
+// is ready only while `orca.secrets.get` returns a value for its key. The worker cannot read
+// .env, so .env accounts are shown by their timers (envAccounts: 'trust'); CLI accounts keep
+// their own login. Secrets are read once per call and only their presence is kept.
+export async function panelCredentials(orca: Pick<OrcaWorkerApi, 'secrets'>, store: Store): Promise<{ hasSecret: (key: string) => boolean; envAccounts: 'trust' }> {
+  const orcaKeys = [...new Set(store.accounts.filter((account: StoredAccount) => account.credential.type === 'orca' && account.envKey).map((account: StoredAccount) => account.envKey as string))]
   const present = new Set((await Promise.all(orcaKeys.map(async (key) => [key, Boolean(await orca.secrets.get(key))] as const))).filter(([, has]) => has).map(([key]) => key))
-  return (account) => (account.credential.type === 'orca' ? Boolean(account.envKey && present.has(account.envKey)) : undefined)
+  return { hasSecret: (key) => present.has(key), envAccounts: 'trust' }
 }
 
 async function accountsState(orca: OrcaWorkerApi, store?: Store): Promise<AccountsState> {
   const now = Date.now()
   const current = store ?? await loadAccounts({ now })
-  const check = await credentialCheck(orca, current)
+  const credentials = await panelCredentials(orca, current)
   const registry = await loadProviderRegistry() as Registry
   return {
     file: accountsFile(),
-    summary: summarizeAccounts(current, { now, hasCredential: check }) as AccountsState['summary'],
-    accounts: current.accounts.map((account) => describeAccount(account, current, { now, hasCredential: check(account) }) as AccountInfo),
+    summary: summarizeAccounts(current, { now, credentials }) as AccountsState['summary'],
+    accounts: current.accounts.map((account) => describeAccount(account, current, { now, credentials }) as AccountInfo),
     providers: registry.providers.map((provider) => ({ id: provider.id, name: provider.name, kind: provider.kind, envKey: provider.envKey, signupUrl: provider.signupUrl, login: provider.login?.command ?? null, cli: provider.cli ?? null, notes: provider.notes }))
   }
 }
@@ -278,7 +280,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     const health = await loadHealth(orca)
     // Same aging as the CLI and MCP (pickApis): a stale result is passed as `stale`, unscored.
     const store = await loadAccounts().catch(() => null)
-    const accounts = store?.accounts.length ? accountsByApi(store, await loadProviderRegistry(), { hasCredential: await credentialCheck(orca, store) }) : null
+    const accounts = store?.accounts.length ? accountsByApi(store, await loadProviderRegistry(), { credentials: await panelCredentials(orca, store) }) : null
     return selectApis(data, { task, capability, env, health: ageHealthResults(health.results), accounts, includeMissingKeys: Boolean(input?.includeMissingKeys), limit }) as PickResult
   })
 
@@ -335,8 +337,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     const provider = await knownProvider(input?.provider)
     const store = await loadAccounts()
     const previous = store.active[provider.id] ?? null
-    const check = await credentialCheck(orca, store)
-    const chosen = nextAccount(store, provider.id, { hasCredential: check })
+    const chosen = nextAccount(store, provider.id, { credentials: await panelCredentials(orca, store) })
     if (chosen) { store.active[provider.id] = chosen.id; await saveAccounts(store) }
     const state = await accountsState(orca, store)
     const info = chosen ? state.accounts.find((item) => item.id === chosen.id) ?? null : null

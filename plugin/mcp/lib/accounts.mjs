@@ -4,14 +4,19 @@
 // secret lives (an env var, an Orca secret or a CLI's own config).
 //
 // Status is computed on read and never stored: ready | exhausted | cooldown | login-required
-// | disabled. Window resets are applied on load, so a timer that has passed is simply gone.
+// | panel-only | disabled. Window resets are applied on load, so a timer that has passed is
+// simply gone.
+//
+// Credential visibility differs by surface. The CLI and MCP server see `.env` plus the process
+// env, and CLI logins. The plugin panel sees Orca's encrypted plugin secrets. An account whose
+// key lives only in Orca secrets is "panel-only" for the CLI and MCP: listed, never auto-picked.
 import { mkdir, readFile, rename, writeFile, chmod } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 
 export const WINDOW_UNITS = ['minute', 'hour', 'day', 'week', 'month', '5h', 'rolling']
 export const CREDENTIAL_TYPES = ['env', 'orca', 'cli', 'none']
-export const ACCOUNT_STATUSES = ['ready', 'exhausted', 'cooldown', 'login-required', 'disabled']
+export const ACCOUNT_STATUSES = ['ready', 'exhausted', 'cooldown', 'login-required', 'panel-only', 'disabled']
 const UNIT_MS = { minute: 60e3, hour: 3600e3, '5h': 5 * 3600e3, day: 86400e3, week: 7 * 86400e3 }
 const ENV_KEY = /^[A-Z][A-Z0-9_]*$/
 // Well-known credential prefixes (OpenAI/Anthropic, GitHub, Hugging Face, Groq, Google, Slack).
@@ -184,11 +189,46 @@ export async function updateAccounts(mutate, { file = accountsFile(), now = Date
 
 // ---------- status ----------
 
-// `hasCredential` (optional) is the caller's answer to "is the secret there right now?",
-// for example whether the env var is set or the Orca secret exists. false → login-required.
-export function statusOf(account, { now = Date.now(), hasCredential } = {}) {
+// Whether this surface can use the account's credential right now. `credentials` is what the
+// caller can see:
+//   { env }                      CLI and MCP: `.env` merged with the process env.
+//   { hasSecret, envAccounts }   plugin worker: `hasSecret(envKey)` answers from Orca secrets.
+// Rules (always a boolean, never "unknown"):
+//   env   available when env[envKey] is set; the panel passes envAccounts: 'trust' because it
+//         cannot read .env and only shows those accounts.
+//   cli   available (the CLI keeps its own login; `account discover` checks it).
+//   orca  with hasSecret: available when the secret exists. Without it (CLI, MCP): available
+//         only when the same envKey is also set in env; otherwise reason "orca-secret".
+//   none  never available.
+export function credentialAvailability(account, credentials = {}) {
+  const { env = {}, hasSecret = null, envAccounts = 'check' } = credentials ?? {}
+  const type = account.credential?.type ?? 'none'
+  const key = account.envKey
+  const inEnv = Boolean(key && String(env[key] ?? '').trim())
+  if (type === 'env') {
+    if (inEnv) return { available: true, credential: 'env', source: 'env' }
+    if (envAccounts === 'trust') return { available: true, credential: 'env', source: 'env-unchecked' }
+    return { available: false, credential: 'env', reason: 'env-missing' }
+  }
+  if (type === 'cli') return { available: true, credential: 'cli', source: 'cli' }
+  if (type === 'orca') {
+    if (hasSecret) return key && hasSecret(key) ? { available: true, credential: 'orca', source: 'orca' } : { available: false, credential: 'orca', reason: 'orca-secret-missing' }
+    if (inEnv) return { available: true, credential: 'orca', source: 'env' }
+    return { available: false, credential: 'orca', reason: 'orca-secret', store: 'orca' }
+  }
+  return { available: false, credential: type, reason: 'no-credential' }
+}
+
+// Status from the stored timers plus, when `credentials` is given, credential availability
+// (see credentialAvailability). Without `credentials` only the timers are evaluated; anything
+// that selects an account (nextAccount, accountsByApi) requires `credentials`.
+export function statusOf(account, { now = Date.now(), credentials } = {}) {
   if (account.disabled) return 'disabled'
-  if (account.loginRequired || account.credential?.type === 'none' || hasCredential === false) return 'login-required'
+  if (account.loginRequired || account.credential?.type === 'none') return 'login-required'
+  if (credentials) {
+    const availability = credentialAvailability(account, credentials)
+    if (!availability.available) return availability.reason === 'orca-secret' ? 'panel-only' : 'login-required'
+  }
   const cooldown = time(account.window.cooldownUntil)
   if (cooldown !== null && now < cooldown) return 'cooldown'
   const { limit, used } = account.window
@@ -202,8 +242,8 @@ export function usageRatio(account) {
 }
 
 // The account plus computed fields; safe to print or return over MCP (no secrets in it).
-export function describeAccount(account, store, { now = Date.now(), hasCredential } = {}) {
-  const status = statusOf(account, { now, hasCredential })
+export function describeAccount(account, store, { now = Date.now(), credentials } = {}) {
+  const status = statusOf(account, { now, credentials })
   const resetAt = time(account.window.resetAt)
   const cooldown = time(account.window.cooldownUntil)
   const until = status === 'cooldown' ? cooldown : resetAt
@@ -213,6 +253,7 @@ export function describeAccount(account, store, { now = Date.now(), hasCredentia
     active: store?.active?.[account.provider] === account.id,
     usage: account.window.limit > 0 ? `${account.window.used}/${account.window.limit}` : `${account.window.used}/∞`,
     resetIn: until === null ? null : humanDuration(until - now),
+    availability: credentials ? credentialAvailability(account, credentials) : null,
     resetInMs: until === null ? null : Math.max(0, until - now)
   }
 }
@@ -236,8 +277,9 @@ function requireAccount(store, id) {
 // Rotation order among ready accounts: least recently used first (never used first), then
 // lowest usage ratio, then earliest reset. By default the active account is skipped when
 // another account is ready, so `next` really moves on; `keepActive` keeps a ready active.
-export function nextAccount(store, provider, { now = Date.now(), keepActive = false, hasCredential } = {}) {
-  const check = (account) => statusOf(account, { now, hasCredential: hasCredential ? hasCredential(account) : undefined }) === 'ready'
+export function nextAccount(store, provider, { now = Date.now(), keepActive = false, credentials } = {}) {
+  requireCredentials(credentials, 'nextAccount')
+  const check = (account) => statusOf(account, { now, credentials }) === 'ready'
   const ready = listAccounts(store, provider).filter(check)
   if (!ready.length) return null
   const activeId = store.active[provider]
@@ -253,6 +295,10 @@ export function nextAccount(store, provider, { now = Date.now(), keepActive = fa
   }
   const sorted = ready.sort(order)
   return sorted.find((account) => account.id !== activeId) ?? sorted[0]
+}
+
+function requireCredentials(credentials, name) {
+  if (!credentials || typeof credentials !== 'object') throw new TypeError(`${name} needs credentials: { env } for the CLI and MCP, { hasSecret } in the plugin`)
 }
 
 // ---------- mutations ----------
@@ -366,12 +412,12 @@ export function accountStatus(store, id, options) {
   return describeAccount(requireAccount(store, id), store, options)
 }
 
-export function summarizeAccounts(store, { now = Date.now(), hasCredential } = {}) {
+export function summarizeAccounts(store, { now = Date.now(), credentials } = {}) {
   const counts = Object.fromEntries(ACCOUNT_STATUSES.map((status) => [status, 0]))
   const providers = {}
   let nextReset = null
   for (const account of store.accounts) {
-    const status = statusOf(account, { now, hasCredential: hasCredential ? hasCredential(account) : undefined })
+    const status = statusOf(account, { now, credentials })
     counts[status]++
     providers[account.provider] ??= { accounts: 0, ready: 0, active: store.active[account.provider] ?? null }
     providers[account.provider].accounts++
@@ -385,14 +431,15 @@ export function summarizeAccounts(store, { now = Date.now(), hasCredential } = {
 // ---------- selection ----------
 
 // Maps each API id to the accounts that can call it, for lib/select.mjs. A provider links to
-// APIs through registry `apiIds`. `hasCredential(account)` says whether the secret is there.
-export function accountsByApi(store, registry, { now = Date.now(), hasCredential } = {}) {
+// APIs through registry `apiIds`. `credentials` is required (see credentialAvailability).
+export function accountsByApi(store, registry, { now = Date.now(), credentials } = {}) {
+  requireCredentials(credentials, 'accountsByApi')
   const byProvider = new Map((registry?.providers ?? []).map((provider) => [provider.id, provider]))
   const out = {}
   for (const account of store?.accounts ?? []) {
     const provider = byProvider.get(account.provider)
     if (!provider) continue
-    const status = statusOf(account, { now, hasCredential: hasCredential ? hasCredential(account) : undefined })
+    const status = statusOf(account, { now, credentials })
     for (const apiId of provider.apiIds ?? []) {
       (out[apiId] ??= []).push({
         id: account.id,
