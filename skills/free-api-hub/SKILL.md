@@ -5,7 +5,7 @@ description: Use when an agent needs a free API, needs to compare free-tier limi
 
 # Free API Hub
 
-Hub root: `free-api-hub/`. Run the CLI with `node free-api-hub/cli/hub.mjs <command>` from any working directory.
+Hub root: `D:\Projetos\free-api-hub` on this machine, or the directory containing `cli/hub.mjs` in a clone. Run the commands below from that directory (or pass its absolute path to `node`).
 
 ## Workflow
 
@@ -28,13 +28,13 @@ Hub root: `free-api-hub/`. Run the CLI with `node free-api-hub/cli/hub.mjs <comm
 ## Commands
 
 ```sh
-node free-api-hub/cli/hub.mjs pick "previsão do tempo" --json
-node free-api-hub/cli/hub.mjs capabilities --json
-node free-api-hub/cli/hub.mjs list --json
-node free-api-hub/cli/hub.mjs search weather --json
-node free-api-hub/cli/hub.mjs show open-meteo --json
-node free-api-hub/cli/hub.mjs check open-meteo --json
-node free-api-hub/cli/hub.mjs env agent-core
+node cli/hub.mjs pick "previsÃ£o do tempo" --json
+node cli/hub.mjs capabilities --json
+node cli/hub.mjs list --json
+node cli/hub.mjs search weather --json
+node cli/hub.mjs show open-meteo --json
+node cli/hub.mjs check open-meteo --json
+node cli/hub.mjs env agent-core
 ```
 
 ## Accounts
@@ -42,11 +42,12 @@ node free-api-hub/cli/hub.mjs env agent-core
 When a provider has several accounts, rotate instead of failing:
 
 ```sh
-node free-api-hub/cli/hub.mjs account auto groq --json        # active account, or the next ready one
-node free-api-hub/cli/hub.mjs account mark groq-work --cooldown 60s   # after HTTP 429
-node free-api-hub/cli/hub.mjs account mark groq-work --used 1 --reset-in 2h
+node cli/hub.mjs account auto groq --json        # active account, or the next ready one
+node cli/hub.mjs account mark groq-work --cooldown 60s   # after HTTP 429
+node cli/hub.mjs account mark groq-work --used 1 --reset-in 2h
 ```
 
 MCP: `free_apis_accounts`, `free_apis_account_next`, `free_apis_account_mark`, `free_apis_account_paths`. They never return key values. A `panel-only` account keeps its key only in Orca secrets, which the CLI and MCP cannot read; it is never auto-selected until the user also puts the key in `.env`. Use only accounts the user owns; do not create accounts to get around a provider's limits.
 
 `pick` scores every API's recorded `bestFor` strengths for the matched capability, prefers ready keys and successful probes, and returns `{ task, capabilities, chosen, fallback, skipped }`. List and search are paginated; use `--limit` and `--offset`. `check` uses a six-hour cache unless `--force` is set. `env` prints key names with empty values only; keep credentials in process environment, a private `.env`, or Orca secrets. Never commit `.env` or paste secret values into output.
+
