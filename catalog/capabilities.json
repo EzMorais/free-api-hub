@@ -1,0 +1,431 @@
+{
+  "capabilities": [
+    {
+      "id": "chat",
+      "name": "Chat completion",
+      "category": "llm",
+      "description": "Generate conversational or instructional text from a prompt with a hosted large language model.",
+      "keywords": ["chat", "chatbot", "chat completion", "conversa", "conversar", "dialogue", "llm", "large language model", "modelo de linguagem", "text generation", "gerar texto", "gerar texto com ia", "assistant", "assistente", "prompt", "completions", "ia", "ai", "gpt", "resumir", "resumo", "resumir texto", "summarize", "summarization"]
+    },
+    {
+      "id": "fast-chat",
+      "name": "Low-latency chat",
+      "category": "llm",
+      "description": "Chat completions with the lowest possible time to first token and highest tokens per second.",
+      "keywords": ["fast chat", "chat rapido", "fastest", "fast inference", "low latency", "baixa latencia", "latencia baixa", "rapido", "rapida", "velocidade", "speed", "tempo real", "real time", "inferencia rapida"]
+    },
+    {
+      "id": "long-context",
+      "name": "Long context",
+      "category": "llm",
+      "description": "Models that accept very large inputs such as whole books, codebases or long transcripts.",
+      "keywords": ["long context", "contexto longo", "contexto grande", "contexto extenso", "1m tokens", "million tokens", "milhao de tokens", "documento longo", "long document", "large input", "prompt grande", "big prompt", "livro inteiro", "livro completo"]
+    },
+    {
+      "id": "tool-calling",
+      "name": "Tool calling",
+      "category": "llm",
+      "description": "Structured function/tool calls and JSON output for agent workflows.",
+      "keywords": ["tool calling", "function calling", "function call", "chamada de funcao", "chamada de ferramenta", "ferramentas", "tools", "json schema", "structured output", "saida estruturada", "agents", "agentes"]
+    },
+    {
+      "id": "embeddings",
+      "name": "Text embeddings",
+      "category": "llm",
+      "description": "Turn text into vectors for semantic search, clustering and retrieval-augmented generation.",
+      "keywords": ["embeddings", "embedding", "vetores", "vetor", "vector", "vectors", "semantica", "semantic search", "busca semantica", "similaridade", "similarity", "rag", "representacao vetorial"]
+    },
+    {
+      "id": "rerank",
+      "name": "Reranking",
+      "category": "llm",
+      "description": "Reorder retrieved documents by relevance to a query.",
+      "keywords": ["rerank", "reranking", "re-rank", "reordenar", "reordenacao", "relevance ranking", "ranking", "relevancia", "relevance", "ordenar por relevancia"]
+    },
+    {
+      "id": "image-understanding",
+      "name": "Image understanding",
+      "category": "llm",
+      "description": "Describe, caption or reason about images with a multimodal model.",
+      "keywords": ["image understanding", "vision", "visao", "visao computacional", "computer vision", "multimodal", "modelo multimodal", "analisar imagem", "descrever imagem", "describe image", "caption", "legendar imagem", "entender imagem", "interpretar imagem", "image reasoning", "visual question answering"]
+    },
+    {
+      "id": "web-search",
+      "name": "Web search",
+      "category": "search",
+      "description": "Look up web pages, topics or titles on the open web.",
+      "keywords": ["web search", "busca web", "buscar na web", "pesquisa web", "internet search", "search engine", "mecanismo de busca", "pesquisa online", "buscar site", "pesquisar na internet", "busca na internet"]
+    },
+    {
+      "id": "instant-answers",
+      "name": "Instant answers",
+      "category": "search",
+      "description": "One-shot topic summaries and definitions without crawling the web.",
+      "keywords": ["instant answer", "resposta instantanea", "resumo", "summary", "quick answer", "resposta rapida", "definicao", "definition", "o que e", "what is", "resposta direta"]
+    },
+    {
+      "id": "encyclopedia",
+      "name": "Encyclopedia",
+      "category": "search",
+      "description": "Encyclopedic articles, overviews and reference summaries.",
+      "keywords": ["encyclopedia", "enciclopedia", "wikipedia", "artigo", "article", "verbete", "overview", "visao geral", "biografia", "biography", "resumo enciclopedico"]
+    },
+    {
+      "id": "knowledge-graph",
+      "name": "Knowledge graph",
+      "category": "search",
+      "description": "Structured entities, properties and relations.",
+      "keywords": ["knowledge graph", "grafo de conhecimento", "entities", "entidades", "relations", "relacoes", "structured data", "dados estruturados", "wikidata", "ontology", "ontologia", "grafo"]
+    },
+    {
+      "id": "scholarly-search",
+      "name": "Scholarly search",
+      "category": "search",
+      "description": "Search academic works, citations and publication metadata.",
+      "keywords": ["scholarly", "academic", "academico", "artigo cientifico", "scientific paper", "papers", "publicacoes", "literature", "literatura", "pesquisa academica", "citations", "citacoes", "doi", "busca academica"]
+    },
+    {
+      "id": "research-papers",
+      "name": "Research papers",
+      "category": "science",
+      "description": "Fetch preprints and scientific papers with abstracts or full text.",
+      "keywords": ["research papers", "preprint", "preprints", "arxiv", "paper cientifico", "artigos cientificos", "scientific papers", "publicacao cientifica", "artigo completo", "texto completo de artigo"]
+    },
+    {
+      "id": "community-qa",
+      "name": "Community Q&A",
+      "category": "search",
+      "description": "Search developer and community questions and answers.",
+      "keywords": ["community qa", "perguntas e respostas", "q&a", "questions and answers", "stack overflow", "stackoverflow", "forum", "duvidas", "troubleshooting", "erro de codigo", "pergunta tecnica"]
+    },
+    {
+      "id": "tech-news",
+      "name": "Tech news",
+      "category": "search",
+      "description": "Technology news, links and discussions.",
+      "keywords": ["tech news", "noticias de tecnologia", "noticias tech", "hacker news", "startup news", "noticias", "tecnologia", "technology news", "noticia de tecnologia"]
+    },
+    {
+      "id": "web-archive",
+      "name": "Web archive",
+      "category": "search",
+      "description": "Historical snapshots and archived web pages.",
+      "keywords": ["web archive", "arquivo web", "wayback", "site antigo", "pagina antiga", "archived page", "snapshot", "historico de sites", "pagina arquivada", "versao antiga de site"]
+    },
+    {
+      "id": "stock-photos",
+      "name": "Stock photos",
+      "category": "media",
+      "description": "Licensed stock photography for products, sites and presentations.",
+      "keywords": ["stock photos", "stock photo", "stock image", "stock images", "foto", "fotos", "imagem", "imagens", "photo", "photos", "image", "images", "picture", "pictures", "fotografia", "photography", "fotos gratis", "imagens gratis", "free images", "banco de imagens", "imagem de banco", "foto de stock", "imagem de stock"]
+    },
+    {
+      "id": "gifs",
+      "name": "GIFs",
+      "category": "media",
+      "description": "Animated GIF search and trending clips.",
+      "keywords": ["gifs", "gif", "animacao", "animation", "meme", "memes", "figurinha", "sticker", "animado", "gif animado", "clipe animado"]
+    },
+    {
+      "id": "placeholder-images",
+      "name": "Placeholder images",
+      "category": "media",
+      "description": "Deterministic placeholder images for mockups and prototypes.",
+      "keywords": ["placeholder", "placeholder image", "imagem de exemplo", "imagem temporaria", "mock image", "lorem ipsum image", "prototipo", "prototype", "wireframe", "imagem placeholder", "imagem de prototipo"]
+    },
+    {
+      "id": "public-domain-books",
+      "name": "Public-domain books",
+      "category": "media",
+      "description": "Free full-text ebooks whose copyright has expired.",
+      "keywords": ["public domain books", "livros", "livro", "books", "ebooks", "dominio publico", "classic books", "classicos", "literatura", "ler livro", "livro gratis", "ebook gratis"]
+    },
+    {
+      "id": "book-metadata",
+      "name": "Book metadata",
+      "category": "media",
+      "description": "Book records, ISBNs, covers and author information.",
+      "keywords": ["book metadata", "metadados de livros", "isbn", "autor", "author", "capa", "cover", "biblioteca", "library catalog", "catalogo de livros", "dados de livro", "ficha de livro"]
+    },
+    {
+      "id": "space-imagery",
+      "name": "Space imagery",
+      "category": "media",
+      "description": "NASA and astronomy imagery, videos and planetary data.",
+      "keywords": ["space", "espaco", "nasa", "astronomy", "astronomia", "planetas", "planets", "foguete", "rocket", "apod", "galaxia", "galaxy", "imagem do espaco", "foto do espaco"]
+    },
+    {
+      "id": "free-media-commons",
+      "name": "Free media commons",
+      "category": "media",
+      "description": "Freely licensed images, audio and video from a community archive.",
+      "keywords": ["media commons", "midia livre", "imagens livres", "free images", "audio livre", "creative commons", "arquivo de midia", "wikimedia", "dominio publico midia", "midia gratuita", "imagem livre"]
+    },
+    {
+      "id": "name-demographics",
+      "name": "Name demographics",
+      "category": "data",
+      "description": "Infer gender and country distribution from first names.",
+      "keywords": ["name demographics", "nome", "nomes", "genero", "gender", "primeiro nome", "first name", "demografia", "nome proprio", "distribuicao de nomes", "nome por pais"]
+    },
+    {
+      "id": "public-holidays",
+      "name": "Public holidays",
+      "category": "data",
+      "description": "Official public holidays by country and year.",
+      "keywords": ["holidays", "feriados", "feriado", "holiday", "datas comemorativas", "calendario de feriados", "feriado nacional", "feriado publico", "public holiday"]
+    },
+    {
+      "id": "food-products",
+      "name": "Food products",
+      "category": "data",
+      "description": "Packaged food records with ingredients, nutrition and barcodes.",
+      "keywords": ["food", "comida", "alimentos", "nutrition", "nutricao", "produto alimenticio", "barcode", "codigo de barras", "ingredients", "ingredientes", "calorias", "dados nutricionais", "informacao nutricional"]
+    },
+    {
+      "id": "game-data",
+      "name": "Game data",
+      "category": "data",
+      "description": "Structured video-game reference data such as creatures, items and moves.",
+      "keywords": ["game data", "dados de jogos", "pokemon", "games", "jogos", "videogame", "jogo", "dados de videogame", "item de jogo"]
+    },
+    {
+      "id": "country-info",
+      "name": "Country information",
+      "category": "data",
+      "description": "Country facts: flags, capitals, currencies, languages and population.",
+      "keywords": ["country", "pais", "paises", "countries", "bandeira", "flag", "capital", "populacao", "population", "moeda", "currency", "nacionalidade", "informacoes do pais", "dados do pais"]
+    },
+    {
+      "id": "economic-indicators",
+      "name": "Economic indicators",
+      "category": "data",
+      "description": "Macroeconomic time series such as GDP, poverty and population.",
+      "keywords": ["economic indicators", "indicadores economicos", "gdp", "pib", "economia", "economy", "desenvolvimento", "development", "pobreza", "poverty", "inflacao", "inflation", "indice economico"]
+    },
+    {
+      "id": "ip-geolocation",
+      "name": "IP geolocation",
+      "category": "geo",
+      "description": "Resolve an IP address to an approximate city, region and country.",
+      "keywords": ["ip geolocation", "geolocalizacao de ip", "ip", "localizar ip", "ip location", "meu ip", "my ip", "pais do ip", "localizacao por ip", "geolocalizacao por ip", "endereco de ip"]
+    },
+    {
+      "id": "geocoding",
+      "name": "Geocoding",
+      "category": "geo",
+      "description": "Convert addresses or place names into coordinates.",
+      "keywords": ["geocoding", "geocodificacao", "geocodificação", "geocodificar", "geocodificar endereco", "geocodificar endereço", "endereco", "endereço", "coordenadas", "coordinates", "latitude", "longitude", "latitude longitude", "lat long", "cep", "localizar", "localizar endereco", "localizar lugar", "address to coordinates", "endereco para coordenadas", "mapa"]
+    },
+    {
+      "id": "reverse-geocoding",
+      "name": "Reverse geocoding",
+      "category": "geo",
+      "description": "Convert coordinates into a human-readable address.",
+      "keywords": ["reverse geocoding", "geocodificacao reversa", "coordenadas para endereco", "coordinates to address", "reverse", "endereco a partir de coordenadas", "localizacao aproximada", "converter coordenadas em endereco", "coordenada para endereco"]
+    },
+    {
+      "id": "autocomplete-geocoding",
+      "name": "Address autocomplete",
+      "category": "geo",
+      "description": "Type-ahead place and address suggestions as the user types.",
+      "keywords": ["autocomplete", "autocompletar", "sugestao de endereco", "address autocomplete", "search as you type", "digitacao", "sugestoes", "typeahead", "sugestao de lugar", "sugestao enquanto digita"]
+    },
+    {
+      "id": "us-address-geocoding",
+      "name": "US address geocoding",
+      "category": "geo",
+      "description": "Authoritative matching of United States street addresses.",
+      "keywords": ["us address", "endereco dos eua", "endereco americano", "census", "eua", "usa", "estados unidos", "us address matching", "endereco eua", "endereco nos estados unidos"]
+    },
+    {
+      "id": "weather-forecast",
+      "name": "Weather forecast",
+      "category": "weather",
+      "description": "Current conditions and hourly or daily forecasts for a location.",
+      "keywords": ["weather", "clima", "tempo", "previsao", "previsao do tempo", "forecast", "temperatura", "temperature", "chuva", "rain", "weather forecast", "tempo hoje", "vai chover", "dados do clima", "condicao do tempo"]
+    },
+    {
+      "id": "us-weather-alerts",
+      "name": "US weather alerts",
+      "category": "weather",
+      "description": "Official United States weather warnings and alerts.",
+      "keywords": ["alerts", "alertas", "alerta meteorologico", "weather alerts", "avisos", "warnings", "storm", "tempestade", "noaa", "alerta de tempestade", "aviso meteorologico"]
+    },
+    {
+      "id": "historical-weather",
+      "name": "Historical weather",
+      "category": "weather",
+      "description": "Archived past weather observations and reanalysis data.",
+      "keywords": ["historical weather", "clima historico", "historico do tempo", "dados historicos", "past weather", "archive weather", "serie historica", "clima passado", "historico climatico", "dados climaticos historicos"]
+    },
+    {
+      "id": "source-control",
+      "name": "Source control",
+      "category": "dev",
+      "description": "Repositories, issues, pull requests and commits.",
+      "keywords": ["source control", "controle de versao", "git", "github", "repositorio", "repository", "repos", "commits", "pull request", "issues", "codigo", "repositorio git"]
+    },
+    {
+      "id": "package-npm",
+      "name": "npm packages",
+      "category": "dev",
+      "description": "JavaScript and Node.js package metadata from npm.",
+      "keywords": ["npm", "node package", "pacote node", "javascript package", "pacote javascript", "nodejs", "pacote npm", "dependencia npm"]
+    },
+    {
+      "id": "package-python",
+      "name": "Python packages",
+      "category": "dev",
+      "description": "Python package metadata and releases from PyPI.",
+      "keywords": ["pypi", "python package", "pacote python", "pip", "python", "pacote pypi", "dependencia python"]
+    },
+    {
+      "id": "package-rust",
+      "name": "Rust packages",
+      "category": "dev",
+      "description": "Rust crate metadata from crates.io.",
+      "keywords": ["crates", "crates.io", "rust package", "pacote rust", "cargo", "rust", "crate", "dependencia rust"]
+    },
+    {
+      "id": "package-ruby",
+      "name": "Ruby packages",
+      "category": "dev",
+      "description": "Ruby gem metadata from RubyGems.",
+      "keywords": ["rubygems", "ruby gem", "gem", "pacote ruby", "ruby", "gems", "dependencia ruby"]
+    },
+    {
+      "id": "package-java",
+      "name": "Java packages",
+      "category": "dev",
+      "description": "Java artifact metadata from Maven Central.",
+      "keywords": ["maven", "maven central", "java package", "pacote java", "jar", "java dependency", "dependencia java", "java", "artefato java"]
+    },
+    {
+      "id": "package-multi-registry",
+      "name": "Multi-registry packages",
+      "category": "dev",
+      "description": "Package and dependency metadata across several language registries.",
+      "keywords": ["package registry", "registros de pacotes", "dependencias", "dependencies", "multiple registries", "varios registros", "libraries.io", "open source packages", "pacotes open source", "registro de pacotes", "varios registros de pacotes"]
+    },
+    {
+      "id": "container-images",
+      "name": "Container images",
+      "category": "dev",
+      "description": "Container image repositories, tags and metadata.",
+      "keywords": ["container", "containers", "docker", "imagem de container", "container image", "dockerhub", "imagem docker", "oci image", "imagem de container docker"]
+    },
+    {
+      "id": "fx-rates",
+      "name": "FX rates",
+      "category": "finance",
+      "description": "Foreign exchange reference and conversion rates.",
+      "keywords": ["exchange rate", "taxa de cambio", "cambio", "cotacao", "currency conversion", "conversao de moeda", "forex", "moedas", "dolar", "euro", "taxa de cambio atual"]
+    },
+    {
+      "id": "central-bank-data",
+      "name": "Central bank data",
+      "category": "finance",
+      "description": "Official central-bank statistics such as policy rates and series.",
+      "keywords": ["central bank", "banco central", "ecb", "bce", "juros", "interest rate", "politica monetaria", "monetary policy", "taxa de juros", "banco central europeu", "dados do banco central"]
+    },
+    {
+      "id": "stock-quotes",
+      "name": "Stock quotes",
+      "category": "finance",
+      "description": "Equity prices and market data for listed tickers.",
+      "keywords": ["stock quotes", "stock quote", "cotacao de acoes", "stock price", "stock prices", "mercado de acoes", "stock market", "ticker", "bolsa", "bolsa de valores", "trading", "ibovespa", "acoes", "equity"]
+    },
+    {
+      "id": "crypto-prices",
+      "name": "Crypto prices",
+      "category": "finance",
+      "description": "Cryptocurrency prices, market caps and volume.",
+      "keywords": ["crypto", "cripto", "criptomoedas", "bitcoin", "ethereum", "preco de cripto", "cryptocurrency", "moeda digital", "coin", "btc", "preco de bitcoin", "cotacao de cripto"]
+    },
+    {
+      "id": "translation",
+      "name": "Translation",
+      "category": "ai-tools",
+      "description": "Translate text between natural languages.",
+      "keywords": ["translation", "traducao", "traduzir", "translate", "idioma", "language", "portugues", "ingles", "translator", "tradutor", "traduzir texto", "traducao de texto"]
+    },
+    {
+      "id": "grammar-check",
+      "name": "Grammar check",
+      "category": "ai-tools",
+      "description": "Detect spelling, grammar and style problems in text.",
+      "keywords": ["grammar", "gramatica", "correcao", "correcao gramatical", "spelling", "ortografia", "proofread", "revisar texto", "writing check", "revisao de texto", "corrigir texto"]
+    },
+    {
+      "id": "toxicity-moderation",
+      "name": "Toxicity moderation",
+      "category": "ai-tools",
+      "description": "Score text for toxicity, harassment and abusive language.",
+      "keywords": ["toxicity", "toxicidade", "moderacao", "moderation", "conteudo toxico", "harassment", "assedio", "abuse", "insulto", "hate speech", "discurso de odio", "moderacao de conteudo"]
+    },
+    {
+      "id": "ocr-vision",
+      "name": "OCR and vision",
+      "category": "ai-tools",
+      "description": "Extract text and labels from images and scanned documents.",
+      "keywords": ["ocr", "optical character recognition", "reconhecimento de texto", "reconhecimento optico de caracteres", "text recognition", "extrair texto", "extract text", "ler texto", "ler texto de imagem", "read text", "imagem para texto", "image to text", "escanear documento", "document scan", "ocr de imagem"]
+    },
+    {
+      "id": "transactional-email",
+      "name": "Transactional email",
+      "category": "communication",
+      "description": "Send transactional and notification email through an API.",
+      "keywords": ["email", "e-mail", "enviar email", "transactional email", "email transacional", "notificacao por email", "disparo de email", "smtp", "mandar email", "envio de email"]
+    },
+    {
+      "id": "push-notifications",
+      "name": "Push notifications",
+      "category": "communication",
+      "description": "Deliver real-time push notifications to devices or browsers.",
+      "keywords": ["push notification", "notificacao push", "push", "notificacao", "alerta", "notification", "aviso", "notificar", "enviar notificacao", "notificacao em tempo real"]
+    },
+    {
+      "id": "chat-bot-messaging",
+      "name": "Bot messaging",
+      "category": "communication",
+      "description": "Send and receive chat messages through a messaging bot.",
+      "keywords": ["bot messaging", "mensageria de bot", "telegram", "bot", "chat bot", "mensagem", "message", "telegram bot", "bot de mensagem", "enviar mensagem", "mensagem de bot"]
+    },
+    {
+      "id": "calendar",
+      "name": "Calendar",
+      "category": "productivity",
+      "description": "Read and write calendar events and schedules.",
+      "keywords": ["calendar", "calendario", "agenda", "eventos", "events", "compromissos", "scheduling", "agendamento", "reuniao", "meeting", "criar evento"]
+    },
+    {
+      "id": "notes-docs",
+      "name": "Notes and docs",
+      "category": "productivity",
+      "description": "Read and write notes, pages and structured documents.",
+      "keywords": ["notes", "notas", "documentos", "documents", "docs", "notion", "wiki", "paginas", "pages", "base de conhecimento", "knowledge base", "anotacoes"]
+    },
+    {
+      "id": "task-management",
+      "name": "Task management",
+      "category": "productivity",
+      "description": "Create and track tasks, projects and to-do lists.",
+      "keywords": ["tasks", "tarefas", "todo", "to-do", "task", "gerenciamento de tarefas", "produtividade", "productivity", "projeto", "project", "lista de tarefas", "criar tarefa"]
+    },
+    {
+      "id": "earthquakes",
+      "name": "Earthquakes",
+      "category": "science",
+      "description": "Real-time and historical earthquake events with magnitude and location.",
+      "keywords": ["earthquake", "terremoto", "sismo", "tremores", "seismic", "sismico", "usgs", "desastre natural", "abalo sismico", "atividade sismica", "terremotos recentes"]
+    },
+    {
+      "id": "dataset-dois",
+      "name": "Dataset DOIs",
+      "category": "science",
+      "description": "DOI metadata for research datasets and software.",
+      "keywords": ["dataset doi", "doi de dataset", "dataset", "conjuntos de dados", "research data", "dados de pesquisa", "data citation", "citacao de dados", "dados cientificos", "doi de dados", "conjunto de dados"]
+    }
+  ]
+}

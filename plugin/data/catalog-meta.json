@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T00:00:00.000Z",
+  "counts": {
+    "apis": 69,
+    "categories": 12,
+    "stacks": 6,
+    "capabilities": 61
+  },
+  "sha256": "b40423dd8038d88ba03b4d3d3e22e68fa10b018f15bcef7f49fc0b553f95747e"
+}

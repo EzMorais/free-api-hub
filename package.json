@@ -1,0 +1,43 @@
+{
+  "name": "free-api-hub",
+  "version": "0.1.0",
+  "description": "Local-first catalog of free APIs with automatic provider selection, CLI, MCP server and Orca panel.",
+  "type": "module",
+  "license": "MIT",
+  "author": "ZoEn (EzMorais)",
+  "homepage": "https://github.com/EzMorais/free-api-hub#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EzMorais/free-api-hub.git"
+  },
+  "bugs": {
+    "url": "https://github.com/EzMorais/free-api-hub/issues"
+  },
+  "keywords": [
+    "free-apis",
+    "api-catalog",
+    "free-tier",
+    "mcp",
+    "orca",
+    "developer-tools",
+    "nodejs",
+    "open-source"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync": "node scripts/sync-catalog.mjs",
+    "merge": "node scripts/merge.mjs",
+    "health-report": "node scripts/health-report.mjs",
+    "validate": "node cli/hub.mjs validate",
+    "test": "node --test test/*.test.mjs",
+    "check": "node cli/hub.mjs validate && node --test test/*.test.mjs",
+    "plugin:validate": "npm run sync && orca plugin validate plugin",
+    "plugin:test": "npm run sync && orca plugin test plugin",
+    "plugin:check": "npm run sync && orca plugin check plugin",
+    "plugin:install": "npm run sync && orca plugin install plugin --json",
+    "plugin:enable": "orca plugin enable local.free-api-hub --json",
+    "plugin:open": "orca plugin open local.free-api-hub --panel free-api-hub --json"
+  }
+}

@@ -1,0 +1,5838 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T00:00:00.000Z",
+  "apis": [
+    {
+      "id": "cerebras-inference",
+      "bestFor": [
+        {
+          "capability": "fast-chat",
+          "score": 10,
+          "why": "Wafer-scale inference gives the lowest latency and highest tokens/second of any free chat provider here."
+        },
+        {
+          "capability": "chat",
+          "score": 8,
+          "why": "Free developer tier runs frontier open models with no card required."
+        },
+        {
+          "capability": "tool-calling",
+          "score": 8,
+          "why": "OpenAI-compatible tool calls complete in milliseconds at high throughput."
+        }
+      ],
+      "name": "Cerebras Inference",
+      "category": "llm",
+      "subcategory": "chat",
+      "description": "Run OpenAI-compatible chat completions against Cerebras-hosted open models, including structured tool calls for agent workflows.",
+      "homepage": "https://www.cerebras.ai/",
+      "docsUrl": "https://inference-docs.cerebras.ai/",
+      "signupUrl": "https://cloud.cerebras.ai/",
+      "auth": "api-key",
+      "envKey": "CEREBRAS_API_KEY",
+      "baseUrl": "https://api.cerebras.ai/v1",
+      "freeTier": {
+        "summary": "Recurring free access; free developer limits vary by model/account.",
+        "limits": "free developer limits vary by model/account",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.cerebras.ai/v1/models",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $CEREBRAS_API_KEY\" https://api.cerebras.ai/v1/models"
+      },
+      "tags": [
+        "key-required",
+        "llm"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://inference-docs.cerebras.ai/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.cerebras.ai/inference",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "cloudflare-workers-ai",
+      "bestFor": [
+        {
+          "capability": "embeddings",
+          "score": 7,
+          "why": "One token covers embedding models alongside many other model families on the free 10,000 Neurons/day."
+        },
+        {
+          "capability": "image-understanding",
+          "score": 7,
+          "why": "Llava and other vision models run on the free Workers AI allowance."
+        },
+        {
+          "capability": "chat",
+          "score": 6,
+          "why": "Free Neurons/day cover light chat with open models at the edge."
+        }
+      ],
+      "name": "Cloudflare Workers AI",
+      "category": "llm",
+      "subcategory": "inference",
+      "description": "Run text, image and audio inference from Cloudflare-hosted open models through the Workers AI REST API or a Worker binding.",
+      "homepage": "https://www.cloudflare.com/",
+      "docsUrl": "https://developers.cloudflare.com/workers-ai/",
+      "signupUrl": "https://dash.cloudflare.com/sign-up",
+      "auth": "bearer",
+      "envKey": "CLOUDFLARE_API_TOKEN",
+      "baseUrl": "https://api.cloudflare.com/client/v4",
+      "freeTier": {
+        "summary": "Recurring free access; 10,000 Neurons/day on Workers Free.",
+        "limits": "10,000 Neurons/day on Workers Free",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.cloudflare.com/client/v4/user/tokens/verify",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $CLOUDFLARE_API_TOKEN\" https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/models/search"
+      },
+      "tags": [
+        "key-required",
+        "llm"
+      ],
+      "stacks": [
+        "agent-core"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://developers.cloudflare.com/workers-ai/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "cohere-trial",
+      "bestFor": [
+        {
+          "capability": "embeddings",
+          "score": 10,
+          "why": "Trial keys expose the strongest free embedding models, including multilingual embed-v3, with a documented rate limit."
+        },
+        {
+          "capability": "rerank",
+          "score": 10,
+          "why": "Only free reranking option in the catalog, with production-grade relevance models."
+        },
+        {
+          "capability": "chat",
+          "score": 6,
+          "why": "Command models are available on the same trial key."
+        }
+      ],
+      "name": "Cohere Trial API",
+      "category": "llm",
+      "subcategory": "embeddings",
+      "description": "Send chat prompts, embed text and rerank search results with Cohere models through the trial API.",
+      "homepage": "https://cohere.com/",
+      "docsUrl": "https://docs.cohere.com/docs/rate-limits",
+      "signupUrl": "https://dashboard.cohere.com/welcome/register",
+      "auth": "api-key",
+      "envKey": "COHERE_API_KEY",
+      "baseUrl": "https://api.cohere.com/v2",
+      "freeTier": {
+        "summary": "Recurring free access; trial rate limits vary by endpoint.",
+        "limits": "trial rate limits vary by endpoint",
+        "recurring": false,
+        "cardRequired": false,
+        "commercialUse": "not allowed",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.cohere.com/v1/models",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $COHERE_API_KEY\" https://api.cohere.com/v2/models"
+      },
+      "tags": [
+        "key-required",
+        "llm"
+      ],
+      "stacks": [
+        "agent-core"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://docs.cohere.com/docs/rate-limits",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://cohere.com/pricing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": "Trial-only; production use requires a production key."
+    },
+    {
+      "id": "google-ai-studio",
+      "bestFor": [
+        {
+          "capability": "long-context",
+          "score": 10,
+          "why": "The Gemini free tier accepts roughly a million tokens of context, far beyond any other free option."
+        },
+        {
+          "capability": "image-understanding",
+          "score": 9,
+          "why": "Gemini multimodal input handles images, PDFs and video on the free tier."
+        },
+        {
+          "capability": "embeddings",
+          "score": 8,
+          "why": "Free Gemini embedding models are strong and multilingual."
+        },
+        {
+          "capability": "chat",
+          "score": 7,
+          "why": "Generous per-model rate limits with no card required."
+        }
+      ],
+      "name": "Google AI Studio / Gemini",
+      "category": "llm",
+      "subcategory": "multimodal",
+      "description": "Generate text and multimodal responses, call tools and create embeddings with Gemini models through the Developer API.",
+      "homepage": "https://aistudio.google.com/",
+      "docsUrl": "https://ai.google.dev/gemini-api/docs",
+      "signupUrl": "https://aistudio.google.com/",
+      "auth": "api-key",
+      "envKey": "GEMINI_API_KEY",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "freeTier": {
+        "summary": "Recurring free access; varies by model/project; see rate-limit dashboard.",
+        "limits": "varies by model/project; see rate-limit dashboard",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "free-tier data may be used to improve Google products"
+      },
+      "probe": {
+        "url": "https://generativelanguage.googleapis.com/v1beta/models",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://generativelanguage.googleapis.com/v1beta/models?key=$GEMINI_API_KEY\""
+      },
+      "tags": [
+        "key-required",
+        "llm"
+      ],
+      "stacks": [
+        "agent-core"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://ai.google.dev/gemini-api/docs",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://ai.google.dev/gemini-api/docs/pricing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": "Free-tier prompts may be used to improve products; paid-tier data handling differs."
+    },
+    {
+      "id": "groq",
+      "bestFor": [
+        {
+          "capability": "fast-chat",
+          "score": 9,
+          "why": "LPU inference is the fastest hosted option after Cerebras, with published per-model RPM/RPD."
+        },
+        {
+          "capability": "chat",
+          "score": 9,
+          "why": "Free tier runs Llama and other open models at high throughput."
+        },
+        {
+          "capability": "tool-calling",
+          "score": 9,
+          "why": "Reliable OpenAI-compatible function calling at very low latency."
+        }
+      ],
+      "name": "GroqCloud",
+      "category": "llm",
+      "subcategory": "chat",
+      "description": "Run OpenAI-compatible chat completions and speech transcription with Groq-hosted models through a fast inference API.",
+      "homepage": "https://groq.com/",
+      "docsUrl": "https://console.groq.com/docs/quickstart",
+      "signupUrl": "https://console.groq.com/",
+      "auth": "api-key",
+      "envKey": "GROQ_API_KEY",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "freeTier": {
+        "summary": "Recurring free access; per-model RPM/RPD/TPM/TPD; account-specific.",
+        "limits": "per-model RPM/RPD/TPM/TPD; account-specific",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.groq.com/openai/v1/models",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $GROQ_API_KEY\" https://api.groq.com/openai/v1/models"
+      },
+      "tags": [
+        "key-required",
+        "llm"
+      ],
+      "stacks": [
+        "agent-core"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://console.groq.com/docs/quickstart",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://console.groq.com/docs/rate-limits",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "huggingface-inference",
+      "bestFor": [
+        {
+          "capability": "image-understanding",
+          "score": 6,
+          "why": "Hosts thousands of community vision models behind one token."
+        },
+        {
+          "capability": "embeddings",
+          "score": 6,
+          "why": "Sentence-transformers embeddings are reachable through one token."
+        },
+        {
+          "capability": "chat",
+          "score": 5,
+          "why": "Free monthly credits are tiny ($0.10), so chat is best-effort only."
+        }
+      ],
+      "name": "Hugging Face Inference Providers",
+      "category": "llm",
+      "subcategory": "inference",
+      "description": "Call hosted open models for chat, embeddings, image generation and other inference tasks through one routed API.",
+      "homepage": "https://huggingface.co/",
+      "docsUrl": "https://huggingface.co/docs/inference-providers/index",
+      "signupUrl": "https://huggingface.co/join",
+      "auth": "bearer",
+      "envKey": "HF_TOKEN",
+      "baseUrl": "https://router.huggingface.co",
+      "freeTier": {
+        "summary": "Recurring free access; $0.10 monthly credits for free users; provider capacity varies.",
+        "limits": "$0.10 monthly credits for free users; provider capacity varies",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://router.huggingface.co/v1/models",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $HF_TOKEN\" https://router.huggingface.co/v1/models"
+      },
+      "tags": [
+        "key-required",
+        "llm"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://huggingface.co/docs/inference-providers/index",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://huggingface.co/docs/inference-providers/en/pricing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "mistral-api",
+      "bestFor": [
+        {
+          "capability": "chat",
+          "score": 7,
+          "why": "Free API mode covers Mistral open and commercial models with European data handling."
+        },
+        {
+          "capability": "tool-calling",
+          "score": 7,
+          "why": "Native function calling on Mistral models inside the free tier."
+        },
+        {
+          "capability": "embeddings",
+          "score": 6,
+          "why": "Mistral embed models are included in free API mode."
+        }
+      ],
+      "name": "Mistral API",
+      "category": "llm",
+      "subcategory": "chat",
+      "description": "Create chat completions, request embeddings and invoke tools with Mistral models through the REST API.",
+      "homepage": "https://mistral.ai/",
+      "docsUrl": "https://docs.mistral.ai/api/",
+      "signupUrl": "https://console.mistral.ai/",
+      "auth": "bearer",
+      "envKey": "MISTRAL_API_KEY",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "freeTier": {
+        "summary": "Recurring free access; Free API mode limits vary by organization/model.",
+        "limits": "Free API mode limits vary by organization/model",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.mistral.ai/v1/models",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $MISTRAL_API_KEY\" https://api.mistral.ai/v1/models"
+      },
+      "tags": [
+        "key-required",
+        "llm"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://docs.mistral.ai/api/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://mistral.ai/pricing/api/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "nvidia-nim",
+      "bestFor": [
+        {
+          "capability": "image-understanding",
+          "score": 7,
+          "why": "NIM hosts vision-language models such as Llama 3.2 Vision for evaluation."
+        },
+        {
+          "capability": "chat",
+          "score": 6,
+          "why": "Free evaluation credits expose large NVIDIA-optimized models."
+        }
+      ],
+      "name": "NVIDIA NIM API Catalog",
+      "category": "llm",
+      "subcategory": "inference",
+      "description": "Run chat, embedding and vision inference on NVIDIA-hosted NIM models using OpenAI-compatible endpoints.",
+      "homepage": "https://build.nvidia.com/",
+      "docsUrl": "https://docs.nvidia.com/nim/",
+      "signupUrl": "https://build.nvidia.com/",
+      "auth": "bearer",
+      "envKey": "NVIDIA_API_KEY",
+      "baseUrl": "https://integrate.api.nvidia.com/v1",
+      "freeTier": {
+        "summary": "Recurring free access; evaluation credits/limits vary; recurring allowance not published.",
+        "limits": "evaluation credits/limits vary; recurring allowance not published",
+        "recurring": false,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://integrate.api.nvidia.com/v1/models",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $NVIDIA_API_KEY\" https://integrate.api.nvidia.com/v1/models"
+      },
+      "tags": [
+        "key-required",
+        "llm"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://build.nvidia.com/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://build.nvidia.com/explore/discover",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": "Evaluation access/credits; no recurring free quota published."
+    },
+    {
+      "id": "openrouter-free",
+      "bestFor": [
+        {
+          "capability": "chat",
+          "score": 8,
+          "why": "One key fans out to dozens of free models, including large ones."
+        },
+        {
+          "capability": "long-context",
+          "score": 8,
+          "why": "Several free models expose 128k to 1M token contexts."
+        },
+        {
+          "capability": "tool-calling",
+          "score": 7,
+          "why": "Free models with tool support are selectable through one API."
+        }
+      ],
+      "name": "OpenRouter Free Models",
+      "category": "llm",
+      "subcategory": "chat",
+      "description": "Route chat completions to a changing catalog of free models through one OpenAI-compatible endpoint.",
+      "homepage": "https://openrouter.ai/",
+      "docsUrl": "https://openrouter.ai/docs/api-reference/limits",
+      "signupUrl": "https://openrouter.ai/sign-up",
+      "auth": "bearer",
+      "envKey": "OPENROUTER_API_KEY",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "freeTier": {
+        "summary": "Recurring free access; free-model rate limits vary; account limits endpoint.",
+        "limits": "free-model rate limits vary; account limits endpoint",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://openrouter.ai/api/v1/models",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $OPENROUTER_API_KEY\" https://openrouter.ai/api/v1/models"
+      },
+      "tags": [
+        "key-required",
+        "llm"
+      ],
+      "stacks": [
+        "agent-core"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://openrouter.ai/docs/api-reference/limits",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://openrouter.ai/pricing/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "sambanova-cloud",
+      "bestFor": [
+        {
+          "capability": "chat",
+          "score": 7,
+          "why": "Free tier runs Llama at high speed on SambaNova's RDU hardware."
+        },
+        {
+          "capability": "fast-chat",
+          "score": 7,
+          "why": "RDU inference is among the fastest free chat options."
+        },
+        {
+          "capability": "tool-calling",
+          "score": 6,
+          "why": "OpenAI-compatible tool calls on hosted Llama models."
+        }
+      ],
+      "name": "SambaNova Cloud API",
+      "category": "llm",
+      "subcategory": "chat",
+      "description": "Generate chat completions with open models hosted on SambaNova Cloud using an OpenAI-compatible API.",
+      "homepage": "https://sambanova.ai/",
+      "docsUrl": "https://docs.sambanova.ai/cloud/",
+      "signupUrl": "https://cloud.sambanova.ai/",
+      "auth": "api-key",
+      "envKey": "SAMBANOVA_API_KEY",
+      "baseUrl": "https://api.sambanova.ai/v1",
+      "freeTier": {
+        "summary": "Recurring free access; free recurring quota not published.",
+        "limits": "free recurring quota not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.sambanova.ai/v1/models",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $SAMBANOVA_API_KEY\" https://api.sambanova.ai/v1/models"
+      },
+      "tags": [
+        "key-required",
+        "llm"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://docs.sambanova.ai/cloud/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://cloud.sambanova.ai/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "crossref",
+      "bestFor": [
+        {
+          "capability": "scholarly-search",
+          "score": 9,
+          "why": "Metadata for over 150 million DOI-registered works with no key, ideal for citation lookup."
+        },
+        {
+          "capability": "research-papers",
+          "score": 8,
+          "why": "Authoritative DOI metadata links papers to publishers and citations."
+        }
+      ],
+      "name": "Crossref REST API",
+      "category": "search",
+      "subcategory": "academic",
+      "description": "Search DOI records for article titles, authors, journals and publication dates across scholarly publishers.",
+      "homepage": "https://www.crossref.org/",
+      "docsUrl": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.crossref.org/v1",
+      "freeTier": {
+        "summary": "Recurring free access; public pool; rate varies; polite pool recommended.",
+        "limits": "public pool; rate varies; polite pool recommended",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.crossref.org/v1/works?rows=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.crossref.org/v1/works?rows=1\""
+      },
+      "tags": [
+        "no-key",
+        "search",
+        "no-signup"
+      ],
+      "stacks": [
+        "web-research"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "duckduckgo-instant-answer",
+      "bestFor": [
+        {
+          "capability": "instant-answers",
+          "score": 10,
+          "why": "Free no-key instant answers and topic summaries, though it is not a general web results API."
+        },
+        {
+          "capability": "web-search",
+          "score": 7,
+          "why": "Returns topic summaries and related topics for quick lookups without a key."
+        }
+      ],
+      "name": "DuckDuckGo Instant Answer API",
+      "category": "search",
+      "subcategory": "web-search",
+      "description": "Fetch DuckDuckGo instant answers, definitions and related topics; this endpoint does not return general web search results.",
+      "homepage": "https://duckduckgo.com/",
+      "docsUrl": "https://duckduckgo.com/api",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.duckduckgo.com",
+      "freeTier": {
+        "summary": "Recurring free access; not published; not general web search.",
+        "limits": "not published; not general web search",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.duckduckgo.com/?q=coffee&format=json&no_html=1",
+        "method": "GET",
+        "expectStatus": [
+          200,
+          202
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.duckduckgo.com/?q=coffee&format=json&no_html=1\""
+      },
+      "tags": [
+        "no-key",
+        "search",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://duckduckgo.com/api",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://duckduckgo.com/api",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "hacker-news",
+      "bestFor": [
+        {
+          "capability": "tech-news",
+          "score": 10,
+          "why": "Official no-key Firebase API for Hacker News stories, comments and rankings."
+        }
+      ],
+      "name": "Hacker News API",
+      "category": "search",
+      "subcategory": "news",
+      "description": "Read Hacker News story, comment, user and job records by item ID from its public JSON API.",
+      "homepage": "https://news.ycombinator.com/",
+      "docsUrl": "https://github.com/HackerNews/API",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://hacker-news.firebaseio.com/v0",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://hacker-news.firebaseio.com/v0/item/8863.json",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://hacker-news.firebaseio.com/v0/item/8863.json\""
+      },
+      "tags": [
+        "no-key",
+        "search",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://github.com/HackerNews/API",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://github.com/HackerNews/API",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "internet-archive",
+      "bestFor": [
+        {
+          "capability": "web-archive",
+          "score": 10,
+          "why": "No-key access to Wayback snapshots and archived items across the web."
+        }
+      ],
+      "name": "Internet Archive Metadata API",
+      "category": "search",
+      "subcategory": "archive",
+      "description": "Retrieve Internet Archive item metadata, file lists and identifiers for books, audio, video and other archive records.",
+      "homepage": "https://archive.org/",
+      "docsUrl": "https://archive.org/developers/metadata.html",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://archive.org",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://archive.org/metadata/gutenberg_1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://archive.org/metadata/gutenberg_1\""
+      },
+      "tags": [
+        "no-key",
+        "search",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://archive.org/developers/metadata.html",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://archive.org/about/terms.php",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "openalex",
+      "bestFor": [
+        {
+          "capability": "scholarly-search",
+          "score": 10,
+          "why": "Free open index of 250M+ works with citation graphs and no key required for basic use."
+        },
+        {
+          "capability": "research-papers",
+          "score": 9,
+          "why": "Full abstracts, venues and citation counts make it the best free literature index."
+        }
+      ],
+      "name": "OpenAlex API",
+      "category": "search",
+      "subcategory": "academic",
+      "description": "Search linked scholarly works, authors, institutions, journals and topics, then filter and page through the research graph.",
+      "homepage": "https://openalex.org/",
+      "docsUrl": "https://docs.openalex.org/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.openalex.org",
+      "freeTier": {
+        "summary": "Recurring free access; basic no-key budget; free key grants $1/day usage.",
+        "limits": "basic no-key budget; free key grants $1/day usage",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.openalex.org/works?per_page=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.openalex.org/works?per_page=1\""
+      },
+      "tags": [
+        "no-key",
+        "search",
+        "no-signup"
+      ],
+      "stacks": [
+        "web-research"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://help.openalex.org/api/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://help.openalex.org/access/pricing/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "stackexchange",
+      "bestFor": [
+        {
+          "capability": "community-qa",
+          "score": 10,
+          "why": "Direct access to Stack Overflow and 180+ Stack Exchange Q&A sites with 300 requests/day keyless."
+        }
+      ],
+      "name": "Stack Exchange API",
+      "category": "search",
+      "subcategory": "qa",
+      "description": "Search questions and answers across Stack Exchange sites and retrieve users, tags, comments and site metadata.",
+      "homepage": "https://stackexchange.com/",
+      "docsUrl": "https://api.stackexchange.com/docs",
+      "signupUrl": "https://stackapps.com/apps/oauth/register",
+      "auth": "query-key",
+      "envKey": "STACKEXCHANGE_KEY",
+      "baseUrl": "https://api.stackexchange.com/2.3",
+      "freeTier": {
+        "summary": "Recurring free access; 300 requests/day without key; quota-based.",
+        "limits": "300 requests/day without key; quota-based",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.stackexchange.com/2.3/sites?pagesize=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $STACKEXCHANGE_KEY\" https://api.stackexchange.com/2.3/sites?pagesize=1"
+      },
+      "tags": [
+        "key-required",
+        "search"
+      ],
+      "stacks": [
+        "web-research"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://api.stackexchange.com/docs",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://api.stackexchange.com/docs/throttle",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "wikidata",
+      "bestFor": [
+        {
+          "capability": "knowledge-graph",
+          "score": 10,
+          "why": "Free structured knowledge graph of entities and relations behind Wikipedia."
+        }
+      ],
+      "name": "Wikidata API",
+      "category": "search",
+      "subcategory": "reference",
+      "description": "Look up structured entities and claims or query the Wikidata knowledge graph through its public APIs.",
+      "homepage": "https://www.wikidata.org/",
+      "docsUrl": "https://www.wikidata.org/wiki/Wikidata:Data_access",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://www.wikidata.org/w/api.php",
+      "freeTier": {
+        "summary": "Recurring free access; not published; public query service throttles heavy requests.",
+        "limits": "not published; public query service throttles heavy requests",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q42&format=json",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q42&format=json\""
+      },
+      "tags": [
+        "no-key",
+        "search",
+        "no-signup"
+      ],
+      "stacks": [
+        "web-research"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://www.wikidata.org/wiki/Wikidata:Data_access",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "wikipedia-opensearch",
+      "bestFor": [
+        {
+          "capability": "encyclopedia",
+          "score": 8,
+          "why": "Fast title autocomplete and canonical article URLs with no key."
+        },
+        {
+          "capability": "instant-answers",
+          "score": 7,
+          "why": "Opensearch suggestions point straight at the canonical article."
+        },
+        {
+          "capability": "web-search",
+          "score": 6,
+          "why": "Title-level lookup only; no full-text ranking."
+        }
+      ],
+      "name": "Wikipedia OpenSearch",
+      "category": "search",
+      "subcategory": "web-search",
+      "description": "Get short title suggestions for a Wikipedia search query through the MediaWiki OpenSearch endpoint.",
+      "homepage": "https://www.wikipedia.org/",
+      "docsUrl": "https://www.mediawiki.org/wiki/API:Opensearch",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://en.wikipedia.org/w/api.php",
+      "freeTier": {
+        "summary": "Recurring free access; not published; Wikimedia etiquette applies.",
+        "limits": "not published; Wikimedia etiquette applies",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://en.wikipedia.org/w/api.php?action=opensearch&search=Einstein&limit=1&format=json",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://en.wikipedia.org/w/api.php?action=opensearch&search=Albert%20Einstein&limit=1&format=json\""
+      },
+      "tags": [
+        "no-key",
+        "search",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://www.mediawiki.org/wiki/API:Opensearch",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "wikipedia",
+      "bestFor": [
+        {
+          "capability": "encyclopedia",
+          "score": 10,
+          "why": "Best free encyclopedia: full article text, summaries and links in every major language."
+        },
+        {
+          "capability": "instant-answers",
+          "score": 8,
+          "why": "Article summaries answer factual questions in one request."
+        }
+      ],
+      "name": "Wikipedia REST API",
+      "category": "search",
+      "subcategory": "reference",
+      "description": "Retrieve a Wikipedia page summary, page metadata or related content through the REST API.",
+      "homepage": "https://www.wikipedia.org/",
+      "docsUrl": "https://www.mediawiki.org/wiki/API:REST_API",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://en.wikipedia.org/api/rest_v1",
+      "freeTier": {
+        "summary": "Recurring free access; not published; follow Wikimedia API etiquette.",
+        "limits": "not published; follow Wikimedia API etiquette",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Albert_Einstein",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://en.wikipedia.org/api/rest_v1/page/summary/Albert_Einstein\""
+      },
+      "tags": [
+        "no-key",
+        "search",
+        "no-signup"
+      ],
+      "stacks": [
+        "web-research"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://www.mediawiki.org/wiki/API:Etiquette",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "giphy",
+      "bestFor": [
+        {
+          "capability": "gifs",
+          "score": 10,
+          "why": "Largest free GIF library with search, trending and random endpoints."
+        }
+      ],
+      "name": "GIPHY API",
+      "category": "media",
+      "subcategory": "gifs",
+      "description": "Search trending and queried GIFs, stickers and clips, then retrieve their media URLs and attribution metadata.",
+      "homepage": "https://giphy.com/",
+      "docsUrl": "https://developers.giphy.com/docs/api/",
+      "signupUrl": "https://developers.giphy.com/dashboard/",
+      "auth": "api-key",
+      "envKey": "GIPHY_API_KEY",
+      "baseUrl": "https://api.giphy.com/v1",
+      "freeTier": {
+        "summary": "Recurring free access; limits vary by key tier.",
+        "limits": "limits vary by key tier",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.giphy.com/v1/gifs/trending?limit=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.giphy.com/v1/gifs/trending?limit=1&api_key=$GIPHY_API_KEY\""
+      },
+      "tags": [
+        "key-required",
+        "media"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://developers.giphy.com/docs/api/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://developers.giphy.com/terms/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "gutenberg",
+      "bestFor": [
+        {
+          "capability": "public-domain-books",
+          "score": 10,
+          "why": "Over 70,000 free public-domain ebooks with plain-text and EPUB downloads, no key."
+        },
+        {
+          "capability": "book-metadata",
+          "score": 7,
+          "why": "Catalog metadata and full text for classic titles."
+        }
+      ],
+      "name": "Gutendex",
+      "category": "media",
+      "subcategory": "books",
+      "description": "Search a catalog of Project Gutenberg books by title, author, topic and language, and retrieve book identifiers and formats.",
+      "homepage": "https://www.gutenberg.org/",
+      "docsUrl": "https://gutendex.com/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://gutendex.com",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://gutendex.com/books?search=dickens",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://gutendex.com/books/?search=frankenstein&page=1\""
+      },
+      "tags": [
+        "no-key",
+        "media",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://gutendex.com/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.gutenberg.org/policy/terms_of_use.html",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "picsum",
+      "bestFor": [
+        {
+          "capability": "placeholder-images",
+          "score": 10,
+          "why": "Zero-key deterministic placeholder images at any size for prototypes."
+        }
+      ],
+      "name": "Lorem Picsum",
+      "category": "media",
+      "subcategory": "images",
+      "description": "Request random or seeded placeholder photographs at a chosen image size for mockups and test interfaces.",
+      "homepage": "https://picsum.photos/",
+      "docsUrl": "https://picsum.photos/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://picsum.photos",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://picsum.photos/200/300",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://picsum.photos/200/300\""
+      },
+      "tags": [
+        "no-key",
+        "media",
+        "no-signup"
+      ],
+      "stacks": [
+        "media"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://picsum.photos/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://picsum.photos/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "nasa",
+      "bestFor": [
+        {
+          "capability": "space-imagery",
+          "score": 10,
+          "why": "Official NASA imagery, APOD and planetary datasets; DEMO_KEY works instantly."
+        }
+      ],
+      "name": "NASA Open APIs",
+      "category": "media",
+      "subcategory": "datasets",
+      "description": "Retrieve NASA astronomy pictures, Earth imagery, rover photos and other public science media through topic-specific endpoints.",
+      "homepage": "https://www.nasa.gov/",
+      "docsUrl": "https://api.nasa.gov/",
+      "signupUrl": "https://api.nasa.gov/",
+      "auth": "query-key",
+      "envKey": "NASA_API_KEY",
+      "baseUrl": "https://api.nasa.gov",
+      "freeTier": {
+        "summary": "Recurring free access; DEMO_KEY small test quota; registered key quota varies.",
+        "limits": "DEMO_KEY small test quota; registered key quota varies",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $NASA_API_KEY\" https://api.nasa.gov/planetary/apod?api_key=DEMO_KEY"
+      },
+      "tags": [
+        "key-required",
+        "media"
+      ],
+      "stacks": [
+        "media"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://api.nasa.gov/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://api.nasa.gov/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "openlibrary",
+      "bestFor": [
+        {
+          "capability": "book-metadata",
+          "score": 10,
+          "why": "Open book metadata by ISBN, author or title with covers and no key."
+        }
+      ],
+      "name": "Open Library APIs",
+      "category": "media",
+      "subcategory": "books",
+      "description": "Search a shared book catalog for editions, authors, covers and bibliographic identifiers.",
+      "homepage": "https://openlibrary.org/",
+      "docsUrl": "https://openlibrary.org/developers/api",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://openlibrary.org",
+      "freeTier": {
+        "summary": "Recurring free access; not published; identify User-Agent and cache.",
+        "limits": "not published; identify User-Agent and cache",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://openlibrary.org/search.json?q=tolkien&limit=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://openlibrary.org/search.json?q=tolkien&limit=1\""
+      },
+      "tags": [
+        "no-key",
+        "media",
+        "no-signup"
+      ],
+      "stacks": [
+        "media"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://openlibrary.org/developers/api",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://openlibrary.org/developers/api",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "pexels",
+      "bestFor": [
+        {
+          "capability": "stock-photos",
+          "score": 10,
+          "why": "200 requests/hour and 20,000/month of free stock photos with clear licensing."
+        }
+      ],
+      "name": "Pexels API",
+      "category": "media",
+      "subcategory": "stock-photos",
+      "description": "Search curated stock photographs and videos, then retrieve creator, dimensions, preview and download links.",
+      "homepage": "https://www.pexels.com/",
+      "docsUrl": "https://www.pexels.com/api/documentation/",
+      "signupUrl": "https://www.pexels.com/api/new/",
+      "auth": "api-key",
+      "envKey": "PEXELS_API_KEY",
+      "baseUrl": "https://api.pexels.com/v1",
+      "freeTier": {
+        "summary": "Recurring free access; 200 requests/hour and 20,000/month default.",
+        "limits": "200 requests/hour and 20,000/month default",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.pexels.com/v1/curated?per_page=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $PEXELS_API_KEY\" https://api.pexels.com/v1/curated?per_page=1"
+      },
+      "tags": [
+        "key-required",
+        "media"
+      ],
+      "stacks": [
+        "media"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://www.pexels.com/api/documentation/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.pexels.com/api/terms-of-service/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "unsplash",
+      "bestFor": [
+        {
+          "capability": "stock-photos",
+          "score": 9,
+          "why": "High-quality curated photos, but demo keys are capped at 50 requests/hour."
+        }
+      ],
+      "name": "Unsplash API",
+      "category": "media",
+      "subcategory": "stock-photos",
+      "description": "Search Unsplash photographs and retrieve image variants, photographer details and attribution metadata.",
+      "homepage": "https://unsplash.com/",
+      "docsUrl": "https://unsplash.com/documentation",
+      "signupUrl": "https://unsplash.com/oauth/applications",
+      "auth": "bearer",
+      "envKey": "UNSPLASH_ACCESS_KEY",
+      "baseUrl": "https://api.unsplash.com",
+      "freeTier": {
+        "summary": "Recurring free access; 50 requests/hour demo; production quota by approval.",
+        "limits": "50 requests/hour demo; production quota by approval",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.unsplash.com/photos?per_page=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $UNSPLASH_ACCESS_KEY\" https://api.unsplash.com/photos?per_page=1"
+      },
+      "tags": [
+        "key-required",
+        "media"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://unsplash.com/documentation",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://unsplash.com/api-terms",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "wikimedia-commons",
+      "bestFor": [
+        {
+          "capability": "free-media-commons",
+          "score": 10,
+          "why": "Largest free media repository with images, audio and video; per-file licenses apply."
+        }
+      ],
+      "name": "Wikimedia Commons API",
+      "category": "media",
+      "subcategory": "images",
+      "description": "Search Commons files and retrieve image URLs, descriptions, authors and license metadata.",
+      "homepage": "https://commons.wikimedia.org/",
+      "docsUrl": "https://www.mediawiki.org/wiki/API:Imageinfo",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://commons.wikimedia.org/w/api.php",
+      "freeTier": {
+        "summary": "Recurring free access; not published; each asset license varies.",
+        "limits": "not published; each asset license varies",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=cat&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&format=json",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=cat&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&format=json\""
+      },
+      "tags": [
+        "no-key",
+        "media",
+        "no-signup"
+      ],
+      "stacks": [
+        "media"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://www.mediawiki.org/wiki/API:Imageinfo",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "genderize",
+      "bestFor": [
+        {
+          "capability": "name-demographics",
+          "score": 10,
+          "why": "Predicts gender from first names across 80+ countries with 100 free requests/day."
+        }
+      ],
+      "name": "Genderize.io",
+      "category": "data",
+      "subcategory": "reference",
+      "description": "Estimate likely name-associated gender and country statistics from aggregated first-name observations.",
+      "homepage": "https://genderize.io/",
+      "docsUrl": "https://genderize.io/documentation",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.genderize.io",
+      "freeTier": {
+        "summary": "Recurring free access; 100 requests/day free.",
+        "limits": "100 requests/day free",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.genderize.io?name=alex",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.genderize.io?name=alex\""
+      },
+      "tags": [
+        "no-key",
+        "data",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://genderize.io/documentation",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://genderize.io/pricing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "nager-date",
+      "bestFor": [
+        {
+          "capability": "public-holidays",
+          "score": 10,
+          "why": "Public holidays for 100+ countries by year with no key."
+        }
+      ],
+      "name": "Nager.Date Public Holidays",
+      "category": "data",
+      "subcategory": "holidays",
+      "description": "List public holidays by country and year, including national and regional holiday dates.",
+      "homepage": "https://date.nager.at/",
+      "docsUrl": "https://date.nager.at/Api",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://date.nager.at/api/v3",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://date.nager.at/api/v3/AvailableCountries",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://date.nager.at/api/v3/AvailableCountries\""
+      },
+      "tags": [
+        "no-key",
+        "data",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://date.nager.at/Api",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://date.nager.at/Api",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "open-food-facts",
+      "bestFor": [
+        {
+          "capability": "food-products",
+          "score": 10,
+          "why": "Open food database keyed by barcode with ingredients and nutrition scores."
+        }
+      ],
+      "name": "Open Food Facts API",
+      "category": "data",
+      "subcategory": "food",
+      "description": "Look up packaged food products by barcode and retrieve ingredients, allergens, nutrition facts and label data.",
+      "homepage": "https://world.openfoodfacts.org/",
+      "docsUrl": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://world.openfoodfacts.org/api/v2",
+      "freeTier": {
+        "summary": "Recurring free access; not published; identify User-Agent and respect limits.",
+        "limits": "not published; identify User-Agent and respect limits",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://world.openfoodfacts.org/api/v2/product/3017620422003.json",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://world.openfoodfacts.org/api/v2/product/737628064502.json\""
+      },
+      "tags": [
+        "no-key",
+        "data",
+        "no-signup"
+      ],
+      "stacks": [
+        "data-intel"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://world.openfoodfacts.org/terms-of-use",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "pokeapi",
+      "bestFor": [
+        {
+          "capability": "game-data",
+          "score": 10,
+          "why": "Complete Pokemon game data with no key and no documented quota."
+        }
+      ],
+      "name": "PokéAPI",
+      "category": "data",
+      "subcategory": "games",
+      "description": "Browse Pokémon species, moves, abilities, items and game data through linked reference endpoints.",
+      "homepage": "https://pokeapi.co/",
+      "docsUrl": "https://pokeapi.co/docs/v2",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://pokeapi.co/api/v2",
+      "freeTier": {
+        "summary": "Recurring free access; not published; cache results.",
+        "limits": "not published; cache results",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://pokeapi.co/api/v2/pokemon/ditto",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://pokeapi.co/api/v2/pokemon/ditto\""
+      },
+      "tags": [
+        "no-key",
+        "data",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://pokeapi.co/docs/v2",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://pokeapi.co/docs/v2",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "rest-countries",
+      "bestFor": [
+        {
+          "capability": "country-info",
+          "score": 10,
+          "why": "Country facts, flags, currencies and languages for every country, no key."
+        }
+      ],
+      "name": "REST Countries",
+      "category": "data",
+      "subcategory": "countries",
+      "description": "Look up countries and retrieve names, codes, capitals, flags, regions, currencies and languages.",
+      "homepage": "https://restcountries.com/",
+      "docsUrl": "https://restcountries.com/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://restcountries.com/v3.1",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://restcountries.com/v3.1/name/canada?fields=name,cca2",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://restcountries.com/v3.1/name/canada?fields=name,cca2\""
+      },
+      "tags": [
+        "no-key",
+        "data",
+        "no-signup"
+      ],
+      "stacks": [
+        "data-intel"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://restcountries.com/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://restcountries.com/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "world-bank",
+      "bestFor": [
+        {
+          "capability": "economic-indicators",
+          "score": 10,
+          "why": "World Bank indicators such as GDP, poverty and population for every country and year, no key."
+        }
+      ],
+      "name": "World Bank Indicators API",
+      "category": "data",
+      "subcategory": "economics",
+      "description": "Query World Bank indicators such as population, GDP and education measures by country and year.",
+      "homepage": "https://www.worldbank.org/",
+      "docsUrl": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.worldbank.org/v2",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.worldbank.org/v2/country/US/indicator/SP.POP.TOTL?format=json&per_page=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.worldbank.org/v2/country/US/indicator/SP.POP.TOTL?format=json&per_page=1\""
+      },
+      "tags": [
+        "no-key",
+        "data",
+        "no-signup"
+      ],
+      "stacks": [
+        "data-intel"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://datahelpdesk.worldbank.org/knowledgebase/articles/889392",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "bigdatacloud-ip",
+      "bestFor": [
+        {
+          "capability": "ip-geolocation",
+          "score": 10,
+          "why": "Client-IP geolocation with no key and no request body needed."
+        }
+      ],
+      "name": "BigDataCloud Client IP Geolocation",
+      "category": "geo",
+      "subcategory": "ip-geolocation",
+      "description": "Return the caller’s public IP address and basic network location details from a client-side request.",
+      "homepage": "https://www.bigdatacloud.com/",
+      "docsUrl": "https://www.bigdatacloud.com/docs/api",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.bigdatacloud.net/data",
+      "freeTier": {
+        "summary": "Recurring free access; not published for client IP endpoint.",
+        "limits": "not published for client IP endpoint",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.bigdatacloud.net/data/client-ip",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.bigdatacloud.net/data/client-ip\""
+      },
+      "tags": [
+        "no-key",
+        "geo",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://www.bigdatacloud.com/docs/api",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.bigdatacloud.com/pricing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "geoapify",
+      "bestFor": [
+        {
+          "capability": "autocomplete-geocoding",
+          "score": 9,
+          "why": "Purpose-built address autocomplete with 3,000 free credits/day."
+        },
+        {
+          "capability": "geocoding",
+          "score": 8,
+          "why": "Global forward and reverse geocoding with a documented daily credit allowance."
+        },
+        {
+          "capability": "reverse-geocoding",
+          "score": 8,
+          "why": "Reverse lookups share the 3,000 credits/day free allowance."
+        }
+      ],
+      "name": "Geoapify Geocoding API",
+      "category": "geo",
+      "subcategory": "geocoding",
+      "description": "Convert addresses and place names to coordinates, or coordinates back to addresses, with structured geocoding results.",
+      "homepage": "https://www.geoapify.com/",
+      "docsUrl": "https://apidocs.geoapify.com/docs/geocoding/forward-geocoding/",
+      "signupUrl": "https://myprojects.geoapify.com/register",
+      "auth": "query-key",
+      "envKey": "GEOAPIFY_API_KEY",
+      "baseUrl": "https://api.geoapify.com/v1",
+      "freeTier": {
+        "summary": "Recurring free access; 3,000 credits/day recurring.",
+        "limits": "3,000 credits/day recurring",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.geoapify.com/v1/geocode/search?text=Berlin&format=json",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.geoapify.com/v1/geocode/search?text=Berlin&format=json&apiKey=$GEOAPIFY_API_KEY\""
+      },
+      "tags": [
+        "key-required",
+        "geo"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://apidocs.geoapify.com/docs/geocoding/forward-geocoding/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.geoapify.com/pricing/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "nominatim",
+      "bestFor": [
+        {
+          "capability": "geocoding",
+          "score": 9,
+          "why": "Global OpenStreetMap geocoding with no key; 1 request/second and attribution required."
+        },
+        {
+          "capability": "reverse-geocoding",
+          "score": 9,
+          "why": "Reliable no-key reverse geocoding across the whole planet."
+        }
+      ],
+      "name": "OpenStreetMap Nominatim",
+      "category": "geo",
+      "subcategory": "geocoding",
+      "description": "Forward and reverse geocode OpenStreetMap places and addresses; the public service requires attribution and app identification.",
+      "homepage": "https://www.openstreetmap.org/",
+      "docsUrl": "https://nominatim.org/release-docs/latest/api/Search/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://nominatim.openstreetmap.org",
+      "freeTier": {
+        "summary": "Recurring free access; maximum 1 request/second; attribution required.",
+        "limits": "maximum 1 request/second; attribution required",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://nominatim.openstreetmap.org/search?q=Berlin&format=jsonv2&limit=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://nominatim.openstreetmap.org/search?q=Berlin&format=jsonv2&limit=1\""
+      },
+      "tags": [
+        "no-key",
+        "geo",
+        "no-signup"
+      ],
+      "stacks": [
+        "geo-weather"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://nominatim.org/release-docs/latest/api/Search/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://operations.osmfoundation.org/policies/nominatim/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": "Maximum 1 request/second; attribution and identifying User-Agent required."
+    },
+    {
+      "id": "photon",
+      "bestFor": [
+        {
+          "capability": "autocomplete-geocoding",
+          "score": 10,
+          "why": "Type-ahead geocoding built on OpenStreetMap with no key and no documented quota."
+        },
+        {
+          "capability": "geocoding",
+          "score": 8,
+          "why": "Fast no-key forward geocoding tuned for partial input."
+        },
+        {
+          "capability": "reverse-geocoding",
+          "score": 8,
+          "why": "No-key reverse lookups on the public fair-use instance."
+        }
+      ],
+      "name": "Photon Geocoder",
+      "category": "geo",
+      "subcategory": "geocoding",
+      "description": "Search OpenStreetMap place names and addresses and return matching coordinates and location properties.",
+      "homepage": "https://github.com/komoot/photon",
+      "docsUrl": "https://github.com/komoot/photon",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://photon.komoot.io",
+      "freeTier": {
+        "summary": "Recurring free access; not published; public instance fair use.",
+        "limits": "not published; public instance fair use",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://photon.komoot.io/api/?q=Berlin&limit=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://photon.komoot.io/api/?q=Berlin&limit=1\""
+      },
+      "tags": [
+        "no-key",
+        "geo",
+        "no-signup"
+      ],
+      "stacks": [
+        "geo-weather"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://github.com/komoot/photon",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://github.com/komoot/photon",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "us-census-geocoder",
+      "bestFor": [
+        {
+          "capability": "us-address-geocoding",
+          "score": 10,
+          "why": "Authoritative US Census address matching and coordinates with no key."
+        },
+        {
+          "capability": "geocoding",
+          "score": 6,
+          "why": "US-only but very accurate for American street addresses."
+        }
+      ],
+      "name": "US Census Geocoder",
+      "category": "geo",
+      "subcategory": "geocoding",
+      "description": "Match US street addresses to Census geography, coordinates, counties and census tracts.",
+      "homepage": "https://www.census.gov/",
+      "docsUrl": "https://geocoding.geo.census.gov/geocoder/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://geocoding.geo.census.gov/geocoder",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=1600+Pennsylvania+Ave+NW&benchmark=Public_AR_Current&format=json",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=1600+Pennsylvania+Ave+NW&benchmark=Public_AR_Current&format=json\""
+      },
+      "tags": [
+        "no-key",
+        "geo",
+        "no-signup"
+      ],
+      "stacks": [
+        "geo-weather"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://geocoding.geo.census.gov/geocoder/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.census.gov/data/developers/about/terms-of-service.html",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "noaa-weather",
+      "bestFor": [
+        {
+          "capability": "us-weather-alerts",
+          "score": 10,
+          "why": "Official US National Weather Service alerts and warnings with no key."
+        },
+        {
+          "capability": "weather-forecast",
+          "score": 7,
+          "why": "Authoritative US forecasts, but coverage stops at US borders."
+        }
+      ],
+      "name": "NOAA Weather API",
+      "category": "weather",
+      "subcategory": "forecast",
+      "description": "Retrieve US National Weather Service forecasts, alerts, observations and station metadata by location.",
+      "homepage": "https://www.weather.gov/",
+      "docsUrl": "https://www.weather.gov/documentation/services-web-api",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.weather.gov",
+      "freeTier": {
+        "summary": "Recurring free access; not published; identify User-Agent.",
+        "limits": "not published; identify User-Agent",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.weather.gov/points/38.8894,-77.0352",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.weather.gov/points/38.8894,-77.0352\""
+      },
+      "tags": [
+        "no-key",
+        "weather",
+        "no-signup"
+      ],
+      "stacks": [
+        "geo-weather"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://www.weather.gov/documentation/services-web-api",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.weather.gov/disclaimer",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "open-meteo",
+      "bestFor": [
+        {
+          "capability": "weather-forecast",
+          "score": 10,
+          "why": "Global hourly and daily forecasts for any coordinate with no key and 10,000 requests/day."
+        },
+        {
+          "capability": "historical-weather",
+          "score": 10,
+          "why": "Free archive back to 1940 for any coordinate, no key."
+        }
+      ],
+      "name": "Open-Meteo",
+      "category": "weather",
+      "subcategory": "forecast",
+      "description": "Get global weather forecasts, historical weather and air-quality data by latitude and longitude without an API key for non-commercial use.",
+      "homepage": "https://open-meteo.com/",
+      "docsUrl": "https://open-meteo.com/en/docs",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.open-meteo.com/v1",
+      "freeTier": {
+        "summary": "Recurring free access; 10,000 requests/day non-commercial use.",
+        "limits": "10,000 requests/day non-commercial use",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "paid plan required",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&current=temperature_2m\""
+      },
+      "tags": [
+        "no-key",
+        "weather",
+        "no-signup"
+      ],
+      "stacks": [
+        "geo-weather"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://open-meteo.com/en/docs",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://open-meteo.com/en/pricing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": "Non-commercial free use only; attribution required."
+    },
+    {
+      "id": "openweathermap",
+      "bestFor": [
+        {
+          "capability": "weather-forecast",
+          "score": 8,
+          "why": "Mature global forecasts and current conditions on a 1,000 calls/day free plan."
+        }
+      ],
+      "name": "OpenWeather Current Weather",
+      "category": "weather",
+      "subcategory": "forecast",
+      "description": "Retrieve current conditions, forecasts and weather maps for a location using OpenWeather datasets.",
+      "homepage": "https://openweathermap.org/",
+      "docsUrl": "https://openweathermap.org/guide",
+      "signupUrl": "https://home.openweathermap.org/users/sign_up",
+      "auth": "query-key",
+      "envKey": "OPENWEATHER_API_KEY",
+      "baseUrl": "https://api.openweathermap.org/data/2.5",
+      "freeTier": {
+        "summary": "Recurring free access; 1,000 calls/day on One Call; other free plan limits vary.",
+        "limits": "1,000 calls/day on One Call; other free plan limits vary",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.openweathermap.org/data/2.5/weather?q=London",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.openweathermap.org/data/2.5/weather?q=London&appid=$OPENWEATHER_API_KEY\""
+      },
+      "tags": [
+        "key-required",
+        "weather"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://openweathermap.org/guide",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://openweathermap.org/price",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "crates-io",
+      "bestFor": [
+        {
+          "capability": "package-rust",
+          "score": 10,
+          "why": "Official Rust crate registry API with download stats and no key."
+        }
+      ],
+      "name": "crates.io API",
+      "category": "dev",
+      "subcategory": "packages",
+      "description": "Search Rust crates and retrieve package versions, owners, download counts and dependency metadata.",
+      "homepage": "https://crates.io/",
+      "docsUrl": "https://crates.io/data-access",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://crates.io/api/v1",
+      "freeTier": {
+        "summary": "Recurring free access; 1 request/second recommended.",
+        "limits": "1 request/second recommended",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://crates.io/api/v1/crates/serde",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://crates.io/api/v1/crates/serde\""
+      },
+      "tags": [
+        "no-key",
+        "dev",
+        "no-signup"
+      ],
+      "stacks": [
+        "dev-tools"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://crates.io/data-access",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://crates.io/policies",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "docker-hub",
+      "bestFor": [
+        {
+          "capability": "container-images",
+          "score": 10,
+          "why": "Official Docker Hub registry metadata and tags; anonymous pulls are limited."
+        }
+      ],
+      "name": "Docker Hub Registry API",
+      "category": "dev",
+      "subcategory": "containers",
+      "description": "Read Docker Hub repositories, image tags and metadata for public container images.",
+      "homepage": "https://hub.docker.com/",
+      "docsUrl": "https://docs.docker.com/docker-hub/api/latest/",
+      "signupUrl": null,
+      "auth": "bearer",
+      "envKey": "DOCKERHUB_TOKEN",
+      "baseUrl": "https://hub.docker.com/v2",
+      "freeTier": {
+        "summary": "Recurring free access; anonymous pulls limited; limits vary by plan/IP.",
+        "limits": "anonymous pulls limited; limits vary by plan/IP",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://hub.docker.com/v2/repositories/library/alpine/tags?page_size=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $DOCKERHUB_TOKEN\" https://hub.docker.com/v2/repositories/library/alpine/tags?page_size=1"
+      },
+      "tags": [
+        "key-required",
+        "dev"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://docs.docker.com/docker-hub/api/latest/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.docker.com/legal/docker-terms-service/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "github-rest",
+      "bestFor": [
+        {
+          "capability": "source-control",
+          "score": 10,
+          "why": "Full GitHub REST API for repos, issues, PRs and code search; 60/hour keyless and 5,000/hour with a token."
+        }
+      ],
+      "name": "GitHub REST API",
+      "category": "dev",
+      "subcategory": "code",
+      "description": "Read repositories, issues, pull requests, releases and user profiles from GitHub through its REST API.",
+      "homepage": "https://github.com/",
+      "docsUrl": "https://docs.github.com/en/rest",
+      "signupUrl": null,
+      "auth": "bearer",
+      "envKey": "GITHUB_TOKEN",
+      "baseUrl": "https://api.github.com",
+      "freeTier": {
+        "summary": "Recurring free access; 60 requests/hour unauthenticated; 5,000/hour authenticated.",
+        "limits": "60 requests/hour unauthenticated; 5,000/hour authenticated",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.github.com/repos/nodejs/node",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $GITHUB_TOKEN\" https://api.github.com/repos/nodejs/node"
+      },
+      "tags": [
+        "key-required",
+        "dev"
+      ],
+      "stacks": [
+        "dev-tools"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://docs.github.com/en/rest",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "libraries-io",
+      "bestFor": [
+        {
+          "capability": "package-multi-registry",
+          "score": 10,
+          "why": "Cross-registry dependency and package metadata for npm, PyPI, Maven and more."
+        },
+        {
+          "capability": "package-npm",
+          "score": 7,
+          "why": "One query covers npm plus other registries when you need cross-ecosystem data."
+        },
+        {
+          "capability": "package-python",
+          "score": 7,
+          "why": "Covers PyPI and other registries in a single dependency graph."
+        }
+      ],
+      "name": "Libraries.io API",
+      "category": "dev",
+      "subcategory": "packages",
+      "description": "Search open-source packages and inspect versions, dependencies, licenses and repository metadata across ecosystems.",
+      "homepage": "https://libraries.io/",
+      "docsUrl": "https://libraries.io/api",
+      "signupUrl": "https://libraries.io/login",
+      "auth": "query-key",
+      "envKey": "LIBRARIES_IO_API_KEY",
+      "baseUrl": "https://libraries.io/api",
+      "freeTier": {
+        "summary": "Recurring free access; free API allowance not published.",
+        "limits": "free API allowance not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://libraries.io/api/search?q=react&platforms=NPM",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://libraries.io/api/search?q=react&platforms=NPM&api_key=$LIBRARIES_IO_API_KEY\""
+      },
+      "tags": [
+        "key-required",
+        "dev"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://libraries.io/api",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://libraries.io/terms",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "maven-central",
+      "bestFor": [
+        {
+          "capability": "package-java",
+          "score": 10,
+          "why": "Official Maven Central search for Java artifacts and versions, no key."
+        }
+      ],
+      "name": "Maven Central Search API",
+      "category": "dev",
+      "subcategory": "packages",
+      "description": "Search Java and JVM artifacts by group, artifact and version, then retrieve matching package coordinates.",
+      "homepage": "https://central.sonatype.org/",
+      "docsUrl": "https://central.sonatype.org/search/rest-api-guide/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://search.maven.org/solrsearch/select",
+      "freeTier": {
+        "summary": "Recurring free access; not published; use responsibly.",
+        "limits": "not published; use responsibly",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://search.maven.org/solrsearch/select?q=g:org.slf4j&rows=1&wt=json",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://search.maven.org/solrsearch/select?q=g:org.slf4j&rows=1&wt=json\""
+      },
+      "tags": [
+        "no-key",
+        "dev",
+        "no-signup"
+      ],
+      "stacks": [
+        "dev-tools"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://central.sonatype.org/search/rest-api-guide/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://central.sonatype.org/terms.html",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-failed",
+      "notes": "Retry still timed out or failed: curl: (28) Operation timed out after 15000 milliseconds with 0 bytes received"
+    },
+    {
+      "id": "npm-registry",
+      "bestFor": [
+        {
+          "capability": "package-npm",
+          "score": 10,
+          "why": "Official npm registry with package metadata, versions and downloads, no key."
+        }
+      ],
+      "name": "npm Registry API",
+      "category": "dev",
+      "subcategory": "packages",
+      "description": "Fetch npm package manifests, versions, dist tags, dependency metadata and tarball locations.",
+      "homepage": "https://www.npmjs.com/",
+      "docsUrl": "https://github.com/npm/registry/blob/master/docs/REGISTRY-API.md",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://registry.npmjs.org",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://registry.npmjs.org/lodash",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://registry.npmjs.org/lodash\""
+      },
+      "tags": [
+        "no-key",
+        "dev",
+        "no-signup"
+      ],
+      "stacks": [
+        "dev-tools"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://github.com/npm/registry/blob/master/docs/REGISTRY-API.md",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.npmjs.com/policies/terms",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "pypi",
+      "bestFor": [
+        {
+          "capability": "package-python",
+          "score": 10,
+          "why": "Official PyPI JSON API for package metadata and releases, no key."
+        }
+      ],
+      "name": "PyPI JSON API",
+      "category": "dev",
+      "subcategory": "packages",
+      "description": "Retrieve Python package metadata, release files, classifiers and project links from the Python Package Index.",
+      "homepage": "https://pypi.org/",
+      "docsUrl": "https://docs.pypi.org/api/json/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://pypi.org/pypi",
+      "freeTier": {
+        "summary": "Recurring free access; not published; fair use.",
+        "limits": "not published; fair use",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://pypi.org/pypi/requests/json",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://pypi.org/pypi/requests/json\""
+      },
+      "tags": [
+        "no-key",
+        "dev",
+        "no-signup"
+      ],
+      "stacks": [
+        "dev-tools"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://docs.pypi.org/api/json/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://pypi.org/policy/terms-of-use/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "rubygems",
+      "bestFor": [
+        {
+          "capability": "package-ruby",
+          "score": 10,
+          "why": "Official RubyGems API with gem metadata, versions and download counts."
+        }
+      ],
+      "name": "RubyGems API",
+      "category": "dev",
+      "subcategory": "packages",
+      "description": "Search Ruby gems and retrieve versions, dependency information, authors and project metadata.",
+      "homepage": "https://rubygems.org/",
+      "docsUrl": "https://guides.rubygems.org/rubygems-org-api/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://rubygems.org/api/v1",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://rubygems.org/api/v1/gems/rails.json",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://rubygems.org/api/v1/gems/rails.json\""
+      },
+      "tags": [
+        "no-key",
+        "dev",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://guides.rubygems.org/rubygems-org-api/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://rubygems.org/pages/terms",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "alpha-vantage",
+      "bestFor": [
+        {
+          "capability": "stock-quotes",
+          "score": 10,
+          "why": "Free key returns daily and intraday equity quotes plus fundamentals on 25 requests/day."
+        },
+        {
+          "capability": "fx-rates",
+          "score": 6,
+          "why": "Also covers FX and crypto series on the same 25 requests/day key."
+        }
+      ],
+      "name": "Alpha Vantage",
+      "category": "finance",
+      "subcategory": "stocks",
+      "description": "Retrieve stock quotes, daily and intraday time series, foreign exchange rates and selected market indicators.",
+      "homepage": "https://www.alphavantage.co/",
+      "docsUrl": "https://www.alphavantage.co/documentation/",
+      "signupUrl": "https://www.alphavantage.co/support/#api-key",
+      "auth": "query-key",
+      "envKey": "ALPHAVANTAGE_API_KEY",
+      "baseUrl": "https://www.alphavantage.co/query",
+      "freeTier": {
+        "summary": "Recurring free access; 25 requests/day free key.",
+        "limits": "25 requests/day free key",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=$ALPHAVANTAGE_API_KEY\""
+      },
+      "tags": [
+        "key-required",
+        "finance"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://www.alphavantage.co/documentation/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.alphavantage.co/premium/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "coingecko",
+      "bestFor": [
+        {
+          "capability": "crypto-prices",
+          "score": 10,
+          "why": "30 calls/minute on the free Demo plan across thousands of coins."
+        }
+      ],
+      "name": "CoinGecko API Demo",
+      "category": "finance",
+      "subcategory": "crypto",
+      "description": "Query cryptocurrency prices, market capitalization, exchange rates and asset metadata through the Demo API.",
+      "homepage": "https://www.coingecko.com/",
+      "docsUrl": "https://docs.coingecko.com/reference/introduction",
+      "signupUrl": "https://www.coingecko.com/en/api/pricing",
+      "auth": "demo-key",
+      "envKey": "COINGECKO_DEMO_API_KEY",
+      "baseUrl": "https://api.coingecko.com/api/v3",
+      "freeTier": {
+        "summary": "Recurring free access; 30 calls/minute on Demo plan.",
+        "limits": "30 calls/minute on Demo plan",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.coingecko.com/api/v3/ping",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $COINGECKO_DEMO_API_KEY\" https://api.coingecko.com/api/v3/ping"
+      },
+      "tags": [
+        "key-required",
+        "finance"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://docs.coingecko.com/reference/introduction",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.coingecko.com/en/api/pricing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "coinpaprika",
+      "bestFor": [
+        {
+          "capability": "crypto-prices",
+          "score": 8,
+          "why": "No-key crypto prices and market data with generous unstated limits."
+        }
+      ],
+      "name": "CoinPaprika API",
+      "category": "finance",
+      "subcategory": "crypto",
+      "description": "Retrieve cryptocurrency tickers, market summaries, exchange information and coin reference data.",
+      "homepage": "https://coinpaprika.com/",
+      "docsUrl": "https://docs.coinpaprika.com/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.coinpaprika.com/v1",
+      "freeTier": {
+        "summary": "Recurring free access; free limits not published as fixed quota.",
+        "limits": "free limits not published as fixed quota",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.coinpaprika.com/v1/global",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.coinpaprika.com/v1/global\""
+      },
+      "tags": [
+        "no-key",
+        "finance",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://docs.coinpaprika.com/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://coinpaprika.com/api/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "ecb-data",
+      "bestFor": [
+        {
+          "capability": "central-bank-data",
+          "score": 10,
+          "why": "Official ECB statistical data such as policy rates and long series with no key."
+        },
+        {
+          "capability": "fx-rates",
+          "score": 9,
+          "why": "Authoritative ECB reference rates, no key and no published quota."
+        }
+      ],
+      "name": "ECB Data API",
+      "category": "finance",
+      "subcategory": "macro",
+      "description": "Query European Central Bank exchange rates and other published economic time series by dataset and date.",
+      "homepage": "https://www.ecb.europa.eu/",
+      "docsUrl": "https://data.ecb.europa.eu/help/api/overview",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://data-api.ecb.europa.eu/service",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?lastNObservations=1&format=csvdata",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?lastNObservations=1&format=csvdata\""
+      },
+      "tags": [
+        "no-key",
+        "finance",
+        "no-signup"
+      ],
+      "stacks": [
+        "data-intel"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://data.ecb.europa.eu/help/api/overview",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.ecb.europa.eu/services/disclaimer/html/index.en.html",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "frankfurter",
+      "bestFor": [
+        {
+          "capability": "fx-rates",
+          "score": 10,
+          "why": "ECB reference rates in the simplest no-key JSON API with daily updates."
+        },
+        {
+          "capability": "central-bank-data",
+          "score": 7,
+          "why": "Mirrors ECB reference rates only; no wider statistical series."
+        }
+      ],
+      "name": "Frankfurter API",
+      "category": "finance",
+      "subcategory": "fx",
+      "description": "Convert currencies and retrieve historical exchange rates based on reference rates from central banks.",
+      "homepage": "https://frankfurter.dev/",
+      "docsUrl": "https://frankfurter.dev/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.frankfurter.dev/v1",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.frankfurter.dev/v1/latest?base=USD&symbols=EUR\""
+      },
+      "tags": [
+        "no-key",
+        "finance",
+        "no-signup"
+      ],
+      "stacks": [
+        "data-intel"
+      ],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://frankfurter.dev/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://frankfurter.dev/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "deepl",
+      "bestFor": [
+        {
+          "capability": "translation",
+          "score": 10,
+          "why": "Highest-quality neural translation with 500,000 free characters/month."
+        }
+      ],
+      "name": "DeepL API Free",
+      "category": "ai-tools",
+      "subcategory": "translation",
+      "description": "Translate text and list supported source and target languages through DeepL’s text translation API.",
+      "homepage": "https://www.deepl.com/",
+      "docsUrl": "https://developers.deepl.com/docs/getting-started/your-first-api-request",
+      "signupUrl": "https://www.deepl.com/pro#developer",
+      "auth": "bearer",
+      "envKey": "DEEPL_AUTH_KEY",
+      "baseUrl": "https://api-free.deepl.com/v2",
+      "freeTier": {
+        "summary": "Recurring free access; 500,000 characters/month.",
+        "limits": "500,000 characters/month",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api-free.deepl.com/v2/languages?type=source",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $DEEPL_AUTH_KEY\" https://api-free.deepl.com/v2/languages?type=source"
+      },
+      "tags": [
+        "key-required",
+        "ai-tools"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://developers.deepl.com/docs/getting-started/your-first-api-request",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.deepl.com/pro-api",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "google-cloud-vision",
+      "bestFor": [
+        {
+          "capability": "ocr-vision",
+          "score": 10,
+          "why": "Best-in-class OCR and label detection, but the free tier requires a billing card."
+        }
+      ],
+      "name": "Google Cloud Vision API",
+      "category": "ai-tools",
+      "subcategory": "vision",
+      "description": "Submit images for label detection, OCR, landmark recognition, face attributes and other vision analysis.",
+      "homepage": "https://cloud.google.com/vision",
+      "docsUrl": "https://cloud.google.com/vision/docs",
+      "signupUrl": "https://console.cloud.google.com/",
+      "auth": "api-key",
+      "envKey": "GOOGLE_CLOUD_API_KEY",
+      "baseUrl": "https://vision.googleapis.com/v1",
+      "freeTier": {
+        "summary": "Recurring free access; 1,000 units/month free for selected features.",
+        "limits": "1,000 units/month free for selected features",
+        "recurring": true,
+        "cardRequired": true,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://vision.googleapis.com/v1/images:annotate",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://vision.googleapis.com/v1/images:annotate?key=$GOOGLE_CLOUD_API_KEY\""
+      },
+      "tags": [
+        "key-required",
+        "ai-tools"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://cloud.google.com/vision/docs",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://cloud.google.com/vision/pricing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "languagetool",
+      "bestFor": [
+        {
+          "capability": "grammar-check",
+          "score": 10,
+          "why": "Open grammar and style checker with a free public API and 30+ languages."
+        }
+      ],
+      "name": "LanguageTool Public API",
+      "category": "ai-tools",
+      "subcategory": "nlp",
+      "description": "Check text for spelling, grammar and style issues, with matching rules and suggested replacements.",
+      "homepage": "https://languagetool.org/",
+      "docsUrl": "https://languagetool.org/http-api/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.languagetool.org/v2",
+      "freeTier": {
+        "summary": "Recurring free access; not published; limited public use.",
+        "limits": "not published; limited public use",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.languagetool.org/v2/languages",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.languagetool.org/v2/languages\""
+      },
+      "tags": [
+        "no-key",
+        "ai-tools",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://languagetool.org/http-api/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://languagetool.org/http-api/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "libretranslate-demo",
+      "bestFor": [
+        {
+          "capability": "translation",
+          "score": 7,
+          "why": "No-key open-source translation for quick tests; the public demo is rate limited."
+        }
+      ],
+      "name": "LibreTranslate Demo API",
+      "category": "ai-tools",
+      "subcategory": "translation",
+      "description": "Translate text between supported languages and list available language pairs using a LibreTranslate server.",
+      "homepage": "https://libretranslate.com/",
+      "docsUrl": "https://docs.libretranslate.com/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://libretranslate.com",
+      "freeTier": {
+        "summary": "Recurring free access; demo usage limited; exact recurring quota not published.",
+        "limits": "demo usage limited; exact recurring quota not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://libretranslate.com/languages",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://libretranslate.com/languages\""
+      },
+      "tags": [
+        "no-key",
+        "ai-tools",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://docs.libretranslate.com/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://libretranslate.com/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "perspective-api",
+      "bestFor": [
+        {
+          "capability": "toxicity-moderation",
+          "score": 10,
+          "why": "Free toxicity and harassment scoring from Google Jigsaw; a key is required via application."
+        }
+      ],
+      "name": "Perspective API",
+      "category": "ai-tools",
+      "subcategory": "moderation",
+      "description": "Score text for toxicity-related attributes to help developers assess online comments and conversations.",
+      "homepage": "https://perspectiveapi.com/",
+      "docsUrl": "https://developers.perspectiveapi.com/s/docs-get-started",
+      "signupUrl": "https://developers.perspectiveapi.com/s/docs-get-started",
+      "auth": "query-key",
+      "envKey": "PERSPECTIVE_API_KEY",
+      "baseUrl": "https://commentanalyzer.googleapis.com/v1alpha1",
+      "freeTier": {
+        "summary": "Recurring free access; not published; application required.",
+        "limits": "not published; application required",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze?key=$PERSPECTIVE_API_KEY\""
+      },
+      "tags": [
+        "key-required",
+        "ai-tools"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://developers.perspectiveapi.com/s/docs-get-started",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://developers.perspectiveapi.com/s/docs-get-started",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "brevo",
+      "bestFor": [
+        {
+          "capability": "transactional-email",
+          "score": 9,
+          "why": "300 free emails/day with templates and a simple REST API."
+        }
+      ],
+      "name": "Brevo API",
+      "category": "communication",
+      "subcategory": "email",
+      "description": "Manage contacts and send transactional or marketing email through Brevo’s communication API.",
+      "homepage": "https://www.brevo.com/",
+      "docsUrl": "https://developers.brevo.com/",
+      "signupUrl": "https://app.brevo.com/",
+      "auth": "api-key",
+      "envKey": "BREVO_API_KEY",
+      "baseUrl": "https://api.brevo.com/v3",
+      "freeTier": {
+        "summary": "Recurring free access; 300 emails/day.",
+        "limits": "300 emails/day",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.brevo.com/v3/account",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $BREVO_API_KEY\" https://api.brevo.com/v3/account"
+      },
+      "tags": [
+        "key-required",
+        "communication"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://developers.brevo.com/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.brevo.com/pricing/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "ntfy",
+      "bestFor": [
+        {
+          "capability": "push-notifications",
+          "score": 10,
+          "why": "No-key push notifications over HTTP to phones and browsers via a public server."
+        }
+      ],
+      "name": "ntfy",
+      "category": "communication",
+      "subcategory": "push",
+      "description": "Publish a message to a topic and deliver push notifications to subscribed ntfy clients.",
+      "homepage": "https://ntfy.sh/",
+      "docsUrl": "https://docs.ntfy.sh/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://ntfy.sh",
+      "freeTier": {
+        "summary": "Recurring free access; not published; public server limits apply.",
+        "limits": "not published; public server limits apply",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://ntfy.sh/free-api-hub-research/json",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://ntfy.sh/free-api-hub-research/json\""
+      },
+      "tags": [
+        "no-key",
+        "communication",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://docs.ntfy.sh/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://ntfy.sh/",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "resend",
+      "bestFor": [
+        {
+          "capability": "transactional-email",
+          "score": 10,
+          "why": "3,000 emails/month (100/day) with a modern developer-first API."
+        }
+      ],
+      "name": "Resend Email API",
+      "category": "communication",
+      "subcategory": "email",
+      "description": "Send transactional email and manage domains, audiences and delivery records through Resend’s API.",
+      "homepage": "https://resend.com/",
+      "docsUrl": "https://resend.com/docs/api-reference/introduction",
+      "signupUrl": "https://resend.com/signup",
+      "auth": "bearer",
+      "envKey": "RESEND_API_KEY",
+      "baseUrl": "https://api.resend.com",
+      "freeTier": {
+        "summary": "Recurring free access; 3,000 emails/month, 100/day.",
+        "limits": "3,000 emails/month, 100/day",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.resend.com/domains",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $RESEND_API_KEY\" https://api.resend.com/domains"
+      },
+      "tags": [
+        "key-required",
+        "communication"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://resend.com/docs/api-reference/introduction",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://resend.com/pricing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "telegram-bot",
+      "bestFor": [
+        {
+          "capability": "chat-bot-messaging",
+          "score": 10,
+          "why": "Free bot messaging to Telegram users and groups with no API fee."
+        }
+      ],
+      "name": "Telegram Bot API",
+      "category": "communication",
+      "subcategory": "bots",
+      "description": "Send messages, receive updates and manage bot interactions with Telegram users and chats.",
+      "homepage": "https://telegram.org/",
+      "docsUrl": "https://core.telegram.org/bots/api",
+      "signupUrl": "https://telegram.org/",
+      "auth": "bearer",
+      "envKey": "TELEGRAM_BOT_TOKEN",
+      "baseUrl": "https://api.telegram.org",
+      "freeTier": {
+        "summary": "Recurring free access; no API fee; anti-spam limits not published.",
+        "limits": "no API fee; anti-spam limits not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.telegram.org/bot/getMe",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $TELEGRAM_BOT_TOKEN\" https://api.telegram.org/bot/getMe"
+      },
+      "tags": [
+        "key-required",
+        "communication"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://core.telegram.org/bots/api",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://telegram.org/tos",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "google-calendar",
+      "bestFor": [
+        {
+          "capability": "calendar",
+          "score": 10,
+          "why": "Official Google Calendar API with OAuth and project quotas."
+        }
+      ],
+      "name": "Google Calendar API",
+      "category": "productivity",
+      "subcategory": "calendar",
+      "description": "List calendars and create or update events, attendees and reminders in a user-authorized Google account.",
+      "homepage": "https://calendar.google.com/",
+      "docsUrl": "https://developers.google.com/workspace/calendar/api/v3/reference",
+      "signupUrl": "https://console.cloud.google.com/",
+      "auth": "oauth",
+      "envKey": "GOOGLE_OAUTH_TOKEN",
+      "baseUrl": "https://www.googleapis.com/calendar/v3",
+      "freeTier": {
+        "summary": "Recurring free access; project-specific API quota; no tier-wide request allowance.",
+        "limits": "project-specific API quota; no tier-wide request allowance",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://www.googleapis.com/calendar/v3/users/me/calendarList",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $GOOGLE_OAUTH_TOKEN\" https://www.googleapis.com/calendar/v3/users/me/calendarList"
+      },
+      "tags": [
+        "key-required",
+        "productivity"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://developers.google.com/workspace/calendar/api/v3/reference",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://developers.google.com/workspace/calendar/api/guides/quota",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "notion",
+      "bestFor": [
+        {
+          "capability": "notes-docs",
+          "score": 10,
+          "why": "Reads and writes Notion pages and databases at about 3 requests/second."
+        }
+      ],
+      "name": "Notion API",
+      "category": "productivity",
+      "subcategory": "notes",
+      "description": "Read and update Notion pages, databases, blocks and users shared with an integration.",
+      "homepage": "https://www.notion.com/",
+      "docsUrl": "https://developers.notion.com/reference/intro",
+      "signupUrl": "https://www.notion.so/profile/integrations",
+      "auth": "bearer",
+      "envKey": "NOTION_API_KEY",
+      "baseUrl": "https://api.notion.com/v1",
+      "freeTier": {
+        "summary": "Recurring free access; average 3 requests/second per integration.",
+        "limits": "average 3 requests/second per integration",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.notion.com/v1/users",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $NOTION_API_KEY\" https://api.notion.com/v1/users"
+      },
+      "tags": [
+        "key-required",
+        "productivity"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://developers.notion.com/reference/intro",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.notion.com/pricing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "todoist",
+      "bestFor": [
+        {
+          "capability": "task-management",
+          "score": 10,
+          "why": "Official Todoist task API with projects, labels and due dates."
+        }
+      ],
+      "name": "Todoist REST API",
+      "category": "productivity",
+      "subcategory": "tasks",
+      "description": "List projects and tasks, create new tasks and update completion state in a Todoist account.",
+      "homepage": "https://todoist.com/",
+      "docsUrl": "https://developer.todoist.com/rest/v2/",
+      "signupUrl": "https://developer.todoist.com/appconsole.html",
+      "auth": "bearer",
+      "envKey": "TODOIST_API_TOKEN",
+      "baseUrl": "https://api.todoist.com/rest/v2",
+      "freeTier": {
+        "summary": "Recurring free access; limits vary by endpoint; see docs.",
+        "limits": "limits vary by endpoint; see docs",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "unknown"
+      },
+      "probe": {
+        "url": "https://api.todoist.com/rest/v2/projects",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": true
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl -H \"Authorization: Bearer $TODOIST_API_TOKEN\" https://api.todoist.com/rest/v2/projects"
+      },
+      "tags": [
+        "key-required",
+        "productivity"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://developer.todoist.com/rest/v2/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://todoist.com/pricing",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-07",
+      "verification": "needs-key",
+      "notes": ""
+    },
+    {
+      "id": "arxiv",
+      "bestFor": [
+        {
+          "capability": "research-papers",
+          "score": 10,
+          "why": "Complete preprint metadata and PDFs for physics, CS and math with no key."
+        },
+        {
+          "capability": "scholarly-search",
+          "score": 7,
+          "why": "Excellent for preprints but no citation graph or peer-reviewed coverage."
+        }
+      ],
+      "name": "arXiv API",
+      "category": "science",
+      "subcategory": "papers",
+      "description": "Search arXiv preprints and retrieve paper titles, authors, abstracts, categories and publication dates.",
+      "homepage": "https://arxiv.org/",
+      "docsUrl": "https://info.arxiv.org/help/api/user-manual.html",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://export.arxiv.org/api",
+      "freeTier": {
+        "summary": "Recurring free access; 3-second delay between requests recommended.",
+        "limits": "3-second delay between requests recommended",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://export.arxiv.org/api/query?search_query=all:electron&max_results=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://export.arxiv.org/api/query?search_query=all:electron&max_results=1\""
+      },
+      "tags": [
+        "no-key",
+        "science",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://info.arxiv.org/help/api/user-manual.html",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://info.arxiv.org/help/api/index.html",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "datacite",
+      "bestFor": [
+        {
+          "capability": "dataset-dois",
+          "score": 10,
+          "why": "DOI metadata for research datasets and software with no key."
+        }
+      ],
+      "name": "DataCite REST API",
+      "category": "science",
+      "subcategory": "research-data",
+      "description": "Search DOI registration records and retrieve metadata for datasets, software, publications and other research outputs.",
+      "homepage": "https://datacite.org/",
+      "docsUrl": "https://support.datacite.org/docs/api",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://api.datacite.org",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "unknown",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://api.datacite.org/dois?page%5Bsize%5D=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://api.datacite.org/dois?page%5Bsize%5D=1\""
+      },
+      "tags": [
+        "no-key",
+        "data",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API documentation",
+          "url": "https://support.datacite.org/docs/api",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://support.datacite.org/docs/api",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    },
+    {
+      "id": "usgs-earthquake",
+      "bestFor": [
+        {
+          "capability": "earthquakes",
+          "score": 10,
+          "why": "Real-time USGS earthquake feeds with magnitude, location and no key."
+        }
+      ],
+      "name": "USGS Earthquake API",
+      "category": "science",
+      "subcategory": "geoscience",
+      "description": "Query recent and historical earthquake events with magnitude, time, depth and geographic coordinates.",
+      "homepage": "https://www.usgs.gov/programs/earthquake-hazards",
+      "docsUrl": "https://earthquake.usgs.gov/fdsnws/event/1/",
+      "signupUrl": null,
+      "auth": "none",
+      "envKey": null,
+      "baseUrl": "https://earthquake.usgs.gov/fdsnws/event/1",
+      "freeTier": {
+        "summary": "Recurring free access; not published.",
+        "limits": "not published",
+        "recurring": true,
+        "cardRequired": false,
+        "commercialUse": "allowed",
+        "dataPolicy": "not applicable"
+      },
+      "probe": {
+        "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=1",
+        "method": "GET",
+        "expectStatus": [
+          200
+        ],
+        "requiresKey": false
+      },
+      "example": {
+        "language": "bash",
+        "code": "curl \"https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=1\""
+      },
+      "tags": [
+        "no-key",
+        "science",
+        "no-signup"
+      ],
+      "stacks": [],
+      "sources": [
+        {
+          "label": "API docs",
+          "url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+          "accessedAt": "2026-12-07"
+        },
+        {
+          "label": "Pricing/free access",
+          "url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+          "accessedAt": "2026-12-07"
+        }
+      ],
+      "verifiedAt": "2026-12-08",
+      "verification": "probe-ok",
+      "notes": ""
+    }
+  ],
+  "categories": [
+    {
+      "id": "llm",
+      "name": "LLMs & Embeddings",
+      "description": "Chat, inference, embeddings and reranking."
+    },
+    {
+      "id": "search",
+      "name": "Search & Knowledge",
+      "description": "Web, scholarly, encyclopedia and community search."
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "description": "Images, books, GIFs and public media metadata."
+    },
+    {
+      "id": "data",
+      "name": "Reference Data",
+      "description": "Public reference datasets and reference lookups."
+    },
+    {
+      "id": "geo",
+      "name": "Geospatial",
+      "description": "Geocoding, address matching and IP location."
+    },
+    {
+      "id": "weather",
+      "name": "Weather",
+      "description": "Forecasts and meteorological data."
+    },
+    {
+      "id": "dev",
+      "name": "Developer Tools",
+      "description": "Source control and package registries."
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "description": "FX, central-bank, market and crypto data."
+    },
+    {
+      "id": "ai-tools",
+      "name": "AI Utilities",
+      "description": "Translation, grammar, moderation and vision."
+    },
+    {
+      "id": "communication",
+      "name": "Communication",
+      "description": "Email, messaging and push notification APIs."
+    },
+    {
+      "id": "productivity",
+      "name": "Productivity",
+      "description": "Calendar, workspace and task APIs."
+    },
+    {
+      "id": "science",
+      "name": "Science",
+      "description": "Research papers and scientific event data."
+    }
+  ],
+  "stacks": [
+    {
+      "id": "agent-core",
+      "name": "Agent Core",
+      "description": "Chat and retrieval for agents",
+      "useCases": [
+        "agent core"
+      ],
+      "fallback": [
+        "groq",
+        "google-ai-studio",
+        "openrouter-free",
+        "cloudflare-workers-ai",
+        "cohere-trial"
+      ],
+      "envKeys": [
+        "GROQ_API_KEY",
+        "GEMINI_API_KEY",
+        "OPENROUTER_API_KEY",
+        "CLOUDFLARE_API_TOKEN",
+        "COHERE_API_KEY"
+      ],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    },
+    {
+      "id": "web-research",
+      "name": "Web Research",
+      "description": "Search, scholarly discovery and open knowledge",
+      "useCases": [
+        "web research"
+      ],
+      "fallback": [
+        "wikipedia",
+        "wikidata",
+        "crossref",
+        "openalex",
+        "stackexchange"
+      ],
+      "envKeys": [
+        "STACKEXCHANGE_KEY"
+      ],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "description": "Licensed media discovery and book metadata",
+      "useCases": [
+        "media"
+      ],
+      "fallback": [
+        "wikimedia-commons",
+        "picsum",
+        "openlibrary",
+        "nasa",
+        "pexels"
+      ],
+      "envKeys": [
+        "NASA_API_KEY",
+        "PEXELS_API_KEY"
+      ],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    },
+    {
+      "id": "geo-weather",
+      "name": "Geo & Weather",
+      "description": "Geocoding and forecasts",
+      "useCases": [
+        "geo weather"
+      ],
+      "fallback": [
+        "open-meteo",
+        "noaa-weather",
+        "nominatim",
+        "photon",
+        "us-census-geocoder"
+      ],
+      "envKeys": [],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    },
+    {
+      "id": "data-intel",
+      "name": "Data Intelligence",
+      "description": "Reference, research and finance data",
+      "useCases": [
+        "data intel"
+      ],
+      "fallback": [
+        "world-bank",
+        "rest-countries",
+        "frankfurter",
+        "ecb-data",
+        "open-food-facts"
+      ],
+      "envKeys": [],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    },
+    {
+      "id": "dev-tools",
+      "name": "Developer Tools",
+      "description": "Source and package metadata",
+      "useCases": [
+        "dev tools"
+      ],
+      "fallback": [
+        "github-rest",
+        "npm-registry",
+        "pypi",
+        "crates-io",
+        "maven-central"
+      ],
+      "envKeys": [
+        "GITHUB_TOKEN"
+      ],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "chat",
+      "name": "Chat completion",
+      "category": "llm",
+      "description": "Generate conversational or instructional text from a prompt with a hosted large language model.",
+      "keywords": [
+        "chat",
+        "chatbot",
+        "chat completion",
+        "conversa",
+        "conversar",
+        "dialogue",
+        "llm",
+        "large language model",
+        "modelo de linguagem",
+        "text generation",
+        "gerar texto",
+        "gerar texto com ia",
+        "assistant",
+        "assistente",
+        "prompt",
+        "completions",
+        "ia",
+        "ai",
+        "gpt",
+        "resumir",
+        "resumo",
+        "resumir texto",
+        "summarize",
+        "summarization"
+      ]
+    },
+    {
+      "id": "fast-chat",
+      "name": "Low-latency chat",
+      "category": "llm",
+      "description": "Chat completions with the lowest possible time to first token and highest tokens per second.",
+      "keywords": [
+        "fast chat",
+        "chat rapido",
+        "fastest",
+        "fast inference",
+        "low latency",
+        "baixa latencia",
+        "latencia baixa",
+        "rapido",
+        "rapida",
+        "velocidade",
+        "speed",
+        "tempo real",
+        "real time",
+        "inferencia rapida"
+      ]
+    },
+    {
+      "id": "long-context",
+      "name": "Long context",
+      "category": "llm",
+      "description": "Models that accept very large inputs such as whole books, codebases or long transcripts.",
+      "keywords": [
+        "long context",
+        "contexto longo",
+        "contexto grande",
+        "contexto extenso",
+        "1m tokens",
+        "million tokens",
+        "milhao de tokens",
+        "documento longo",
+        "long document",
+        "large input",
+        "prompt grande",
+        "big prompt",
+        "livro inteiro",
+        "livro completo"
+      ]
+    },
+    {
+      "id": "tool-calling",
+      "name": "Tool calling",
+      "category": "llm",
+      "description": "Structured function/tool calls and JSON output for agent workflows.",
+      "keywords": [
+        "tool calling",
+        "function calling",
+        "function call",
+        "chamada de funcao",
+        "chamada de ferramenta",
+        "ferramentas",
+        "tools",
+        "json schema",
+        "structured output",
+        "saida estruturada",
+        "agents",
+        "agentes"
+      ]
+    },
+    {
+      "id": "embeddings",
+      "name": "Text embeddings",
+      "category": "llm",
+      "description": "Turn text into vectors for semantic search, clustering and retrieval-augmented generation.",
+      "keywords": [
+        "embeddings",
+        "embedding",
+        "vetores",
+        "vetor",
+        "vector",
+        "vectors",
+        "semantica",
+        "semantic search",
+        "busca semantica",
+        "similaridade",
+        "similarity",
+        "rag",
+        "representacao vetorial"
+      ]
+    },
+    {
+      "id": "rerank",
+      "name": "Reranking",
+      "category": "llm",
+      "description": "Reorder retrieved documents by relevance to a query.",
+      "keywords": [
+        "rerank",
+        "reranking",
+        "re-rank",
+        "reordenar",
+        "reordenacao",
+        "relevance ranking",
+        "ranking",
+        "relevancia",
+        "relevance",
+        "ordenar por relevancia"
+      ]
+    },
+    {
+      "id": "image-understanding",
+      "name": "Image understanding",
+      "category": "llm",
+      "description": "Describe, caption or reason about images with a multimodal model.",
+      "keywords": [
+        "image understanding",
+        "vision",
+        "visao",
+        "visao computacional",
+        "computer vision",
+        "multimodal",
+        "modelo multimodal",
+        "analisar imagem",
+        "descrever imagem",
+        "describe image",
+        "caption",
+        "legendar imagem",
+        "entender imagem",
+        "interpretar imagem",
+        "image reasoning",
+        "visual question answering"
+      ]
+    },
+    {
+      "id": "web-search",
+      "name": "Web search",
+      "category": "search",
+      "description": "Look up web pages, topics or titles on the open web.",
+      "keywords": [
+        "web search",
+        "busca web",
+        "buscar na web",
+        "pesquisa web",
+        "internet search",
+        "search engine",
+        "mecanismo de busca",
+        "pesquisa online",
+        "buscar site",
+        "pesquisar na internet",
+        "busca na internet"
+      ]
+    },
+    {
+      "id": "instant-answers",
+      "name": "Instant answers",
+      "category": "search",
+      "description": "One-shot topic summaries and definitions without crawling the web.",
+      "keywords": [
+        "instant answer",
+        "resposta instantanea",
+        "resumo",
+        "summary",
+        "quick answer",
+        "resposta rapida",
+        "definicao",
+        "definition",
+        "o que e",
+        "what is",
+        "resposta direta"
+      ]
+    },
+    {
+      "id": "encyclopedia",
+      "name": "Encyclopedia",
+      "category": "search",
+      "description": "Encyclopedic articles, overviews and reference summaries.",
+      "keywords": [
+        "encyclopedia",
+        "enciclopedia",
+        "wikipedia",
+        "artigo",
+        "article",
+        "verbete",
+        "overview",
+        "visao geral",
+        "biografia",
+        "biography",
+        "resumo enciclopedico"
+      ]
+    },
+    {
+      "id": "knowledge-graph",
+      "name": "Knowledge graph",
+      "category": "search",
+      "description": "Structured entities, properties and relations.",
+      "keywords": [
+        "knowledge graph",
+        "grafo de conhecimento",
+        "entities",
+        "entidades",
+        "relations",
+        "relacoes",
+        "structured data",
+        "dados estruturados",
+        "wikidata",
+        "ontology",
+        "ontologia",
+        "grafo"
+      ]
+    },
+    {
+      "id": "scholarly-search",
+      "name": "Scholarly search",
+      "category": "search",
+      "description": "Search academic works, citations and publication metadata.",
+      "keywords": [
+        "scholarly",
+        "academic",
+        "academico",
+        "artigo cientifico",
+        "scientific paper",
+        "papers",
+        "publicacoes",
+        "literature",
+        "literatura",
+        "pesquisa academica",
+        "citations",
+        "citacoes",
+        "doi",
+        "busca academica"
+      ]
+    },
+    {
+      "id": "research-papers",
+      "name": "Research papers",
+      "category": "science",
+      "description": "Fetch preprints and scientific papers with abstracts or full text.",
+      "keywords": [
+        "research papers",
+        "preprint",
+        "preprints",
+        "arxiv",
+        "paper cientifico",
+        "artigos cientificos",
+        "scientific papers",
+        "publicacao cientifica",
+        "artigo completo",
+        "texto completo de artigo"
+      ]
+    },
+    {
+      "id": "community-qa",
+      "name": "Community Q&A",
+      "category": "search",
+      "description": "Search developer and community questions and answers.",
+      "keywords": [
+        "community qa",
+        "perguntas e respostas",
+        "q&a",
+        "questions and answers",
+        "stack overflow",
+        "stackoverflow",
+        "forum",
+        "duvidas",
+        "troubleshooting",
+        "erro de codigo",
+        "pergunta tecnica"
+      ]
+    },
+    {
+      "id": "tech-news",
+      "name": "Tech news",
+      "category": "search",
+      "description": "Technology news, links and discussions.",
+      "keywords": [
+        "tech news",
+        "noticias de tecnologia",
+        "noticias tech",
+        "hacker news",
+        "startup news",
+        "noticias",
+        "tecnologia",
+        "technology news",
+        "noticia de tecnologia"
+      ]
+    },
+    {
+      "id": "web-archive",
+      "name": "Web archive",
+      "category": "search",
+      "description": "Historical snapshots and archived web pages.",
+      "keywords": [
+        "web archive",
+        "arquivo web",
+        "wayback",
+        "site antigo",
+        "pagina antiga",
+        "archived page",
+        "snapshot",
+        "historico de sites",
+        "pagina arquivada",
+        "versao antiga de site"
+      ]
+    },
+    {
+      "id": "stock-photos",
+      "name": "Stock photos",
+      "category": "media",
+      "description": "Licensed stock photography for products, sites and presentations.",
+      "keywords": [
+        "stock photos",
+        "stock photo",
+        "stock image",
+        "stock images",
+        "foto",
+        "fotos",
+        "imagem",
+        "imagens",
+        "photo",
+        "photos",
+        "image",
+        "images",
+        "picture",
+        "pictures",
+        "fotografia",
+        "photography",
+        "fotos gratis",
+        "imagens gratis",
+        "free images",
+        "banco de imagens",
+        "imagem de banco",
+        "foto de stock",
+        "imagem de stock"
+      ]
+    },
+    {
+      "id": "gifs",
+      "name": "GIFs",
+      "category": "media",
+      "description": "Animated GIF search and trending clips.",
+      "keywords": [
+        "gifs",
+        "gif",
+        "animacao",
+        "animation",
+        "meme",
+        "memes",
+        "figurinha",
+        "sticker",
+        "animado",
+        "gif animado",
+        "clipe animado"
+      ]
+    },
+    {
+      "id": "placeholder-images",
+      "name": "Placeholder images",
+      "category": "media",
+      "description": "Deterministic placeholder images for mockups and prototypes.",
+      "keywords": [
+        "placeholder",
+        "placeholder image",
+        "imagem de exemplo",
+        "imagem temporaria",
+        "mock image",
+        "lorem ipsum image",
+        "prototipo",
+        "prototype",
+        "wireframe",
+        "imagem placeholder",
+        "imagem de prototipo"
+      ]
+    },
+    {
+      "id": "public-domain-books",
+      "name": "Public-domain books",
+      "category": "media",
+      "description": "Free full-text ebooks whose copyright has expired.",
+      "keywords": [
+        "public domain books",
+        "livros",
+        "livro",
+        "books",
+        "ebooks",
+        "dominio publico",
+        "classic books",
+        "classicos",
+        "literatura",
+        "ler livro",
+        "livro gratis",
+        "ebook gratis"
+      ]
+    },
+    {
+      "id": "book-metadata",
+      "name": "Book metadata",
+      "category": "media",
+      "description": "Book records, ISBNs, covers and author information.",
+      "keywords": [
+        "book metadata",
+        "metadados de livros",
+        "isbn",
+        "autor",
+        "author",
+        "capa",
+        "cover",
+        "biblioteca",
+        "library catalog",
+        "catalogo de livros",
+        "dados de livro",
+        "ficha de livro"
+      ]
+    },
+    {
+      "id": "space-imagery",
+      "name": "Space imagery",
+      "category": "media",
+      "description": "NASA and astronomy imagery, videos and planetary data.",
+      "keywords": [
+        "space",
+        "espaco",
+        "nasa",
+        "astronomy",
+        "astronomia",
+        "planetas",
+        "planets",
+        "foguete",
+        "rocket",
+        "apod",
+        "galaxia",
+        "galaxy",
+        "imagem do espaco",
+        "foto do espaco"
+      ]
+    },
+    {
+      "id": "free-media-commons",
+      "name": "Free media commons",
+      "category": "media",
+      "description": "Freely licensed images, audio and video from a community archive.",
+      "keywords": [
+        "media commons",
+        "midia livre",
+        "imagens livres",
+        "free images",
+        "audio livre",
+        "creative commons",
+        "arquivo de midia",
+        "wikimedia",
+        "dominio publico midia",
+        "midia gratuita",
+        "imagem livre"
+      ]
+    },
+    {
+      "id": "name-demographics",
+      "name": "Name demographics",
+      "category": "data",
+      "description": "Infer gender and country distribution from first names.",
+      "keywords": [
+        "name demographics",
+        "nome",
+        "nomes",
+        "genero",
+        "gender",
+        "primeiro nome",
+        "first name",
+        "demografia",
+        "nome proprio",
+        "distribuicao de nomes",
+        "nome por pais"
+      ]
+    },
+    {
+      "id": "public-holidays",
+      "name": "Public holidays",
+      "category": "data",
+      "description": "Official public holidays by country and year.",
+      "keywords": [
+        "holidays",
+        "feriados",
+        "feriado",
+        "holiday",
+        "datas comemorativas",
+        "calendario de feriados",
+        "feriado nacional",
+        "feriado publico",
+        "public holiday"
+      ]
+    },
+    {
+      "id": "food-products",
+      "name": "Food products",
+      "category": "data",
+      "description": "Packaged food records with ingredients, nutrition and barcodes.",
+      "keywords": [
+        "food",
+        "comida",
+        "alimentos",
+        "nutrition",
+        "nutricao",
+        "produto alimenticio",
+        "barcode",
+        "codigo de barras",
+        "ingredients",
+        "ingredientes",
+        "calorias",
+        "dados nutricionais",
+        "informacao nutricional"
+      ]
+    },
+    {
+      "id": "game-data",
+      "name": "Game data",
+      "category": "data",
+      "description": "Structured video-game reference data such as creatures, items and moves.",
+      "keywords": [
+        "game data",
+        "dados de jogos",
+        "pokemon",
+        "games",
+        "jogos",
+        "videogame",
+        "jogo",
+        "dados de videogame",
+        "item de jogo"
+      ]
+    },
+    {
+      "id": "country-info",
+      "name": "Country information",
+      "category": "data",
+      "description": "Country facts: flags, capitals, currencies, languages and population.",
+      "keywords": [
+        "country",
+        "pais",
+        "paises",
+        "countries",
+        "bandeira",
+        "flag",
+        "capital",
+        "populacao",
+        "population",
+        "moeda",
+        "currency",
+        "nacionalidade",
+        "informacoes do pais",
+        "dados do pais"
+      ]
+    },
+    {
+      "id": "economic-indicators",
+      "name": "Economic indicators",
+      "category": "data",
+      "description": "Macroeconomic time series such as GDP, poverty and population.",
+      "keywords": [
+        "economic indicators",
+        "indicadores economicos",
+        "gdp",
+        "pib",
+        "economia",
+        "economy",
+        "desenvolvimento",
+        "development",
+        "pobreza",
+        "poverty",
+        "inflacao",
+        "inflation",
+        "indice economico"
+      ]
+    },
+    {
+      "id": "ip-geolocation",
+      "name": "IP geolocation",
+      "category": "geo",
+      "description": "Resolve an IP address to an approximate city, region and country.",
+      "keywords": [
+        "ip geolocation",
+        "geolocalizacao de ip",
+        "ip",
+        "localizar ip",
+        "ip location",
+        "meu ip",
+        "my ip",
+        "pais do ip",
+        "localizacao por ip",
+        "geolocalizacao por ip",
+        "endereco de ip"
+      ]
+    },
+    {
+      "id": "geocoding",
+      "name": "Geocoding",
+      "category": "geo",
+      "description": "Convert addresses or place names into coordinates.",
+      "keywords": [
+        "geocoding",
+        "geocodificacao",
+        "geocodificação",
+        "geocodificar",
+        "geocodificar endereco",
+        "geocodificar endereço",
+        "endereco",
+        "endereço",
+        "coordenadas",
+        "coordinates",
+        "latitude",
+        "longitude",
+        "latitude longitude",
+        "lat long",
+        "cep",
+        "localizar",
+        "localizar endereco",
+        "localizar lugar",
+        "address to coordinates",
+        "endereco para coordenadas",
+        "mapa"
+      ]
+    },
+    {
+      "id": "reverse-geocoding",
+      "name": "Reverse geocoding",
+      "category": "geo",
+      "description": "Convert coordinates into a human-readable address.",
+      "keywords": [
+        "reverse geocoding",
+        "geocodificacao reversa",
+        "coordenadas para endereco",
+        "coordinates to address",
+        "reverse",
+        "endereco a partir de coordenadas",
+        "localizacao aproximada",
+        "converter coordenadas em endereco",
+        "coordenada para endereco"
+      ]
+    },
+    {
+      "id": "autocomplete-geocoding",
+      "name": "Address autocomplete",
+      "category": "geo",
+      "description": "Type-ahead place and address suggestions as the user types.",
+      "keywords": [
+        "autocomplete",
+        "autocompletar",
+        "sugestao de endereco",
+        "address autocomplete",
+        "search as you type",
+        "digitacao",
+        "sugestoes",
+        "typeahead",
+        "sugestao de lugar",
+        "sugestao enquanto digita"
+      ]
+    },
+    {
+      "id": "us-address-geocoding",
+      "name": "US address geocoding",
+      "category": "geo",
+      "description": "Authoritative matching of United States street addresses.",
+      "keywords": [
+        "us address",
+        "endereco dos eua",
+        "endereco americano",
+        "census",
+        "eua",
+        "usa",
+        "estados unidos",
+        "us address matching",
+        "endereco eua",
+        "endereco nos estados unidos"
+      ]
+    },
+    {
+      "id": "weather-forecast",
+      "name": "Weather forecast",
+      "category": "weather",
+      "description": "Current conditions and hourly or daily forecasts for a location.",
+      "keywords": [
+        "weather",
+        "clima",
+        "tempo",
+        "previsao",
+        "previsao do tempo",
+        "forecast",
+        "temperatura",
+        "temperature",
+        "chuva",
+        "rain",
+        "weather forecast",
+        "tempo hoje",
+        "vai chover",
+        "dados do clima",
+        "condicao do tempo"
+      ]
+    },
+    {
+      "id": "us-weather-alerts",
+      "name": "US weather alerts",
+      "category": "weather",
+      "description": "Official United States weather warnings and alerts.",
+      "keywords": [
+        "alerts",
+        "alertas",
+        "alerta meteorologico",
+        "weather alerts",
+        "avisos",
+        "warnings",
+        "storm",
+        "tempestade",
+        "noaa",
+        "alerta de tempestade",
+        "aviso meteorologico"
+      ]
+    },
+    {
+      "id": "historical-weather",
+      "name": "Historical weather",
+      "category": "weather",
+      "description": "Archived past weather observations and reanalysis data.",
+      "keywords": [
+        "historical weather",
+        "clima historico",
+        "historico do tempo",
+        "dados historicos",
+        "past weather",
+        "archive weather",
+        "serie historica",
+        "clima passado",
+        "historico climatico",
+        "dados climaticos historicos"
+      ]
+    },
+    {
+      "id": "source-control",
+      "name": "Source control",
+      "category": "dev",
+      "description": "Repositories, issues, pull requests and commits.",
+      "keywords": [
+        "source control",
+        "controle de versao",
+        "git",
+        "github",
+        "repositorio",
+        "repository",
+        "repos",
+        "commits",
+        "pull request",
+        "issues",
+        "codigo",
+        "repositorio git"
+      ]
+    },
+    {
+      "id": "package-npm",
+      "name": "npm packages",
+      "category": "dev",
+      "description": "JavaScript and Node.js package metadata from npm.",
+      "keywords": [
+        "npm",
+        "node package",
+        "pacote node",
+        "javascript package",
+        "pacote javascript",
+        "nodejs",
+        "pacote npm",
+        "dependencia npm"
+      ]
+    },
+    {
+      "id": "package-python",
+      "name": "Python packages",
+      "category": "dev",
+      "description": "Python package metadata and releases from PyPI.",
+      "keywords": [
+        "pypi",
+        "python package",
+        "pacote python",
+        "pip",
+        "python",
+        "pacote pypi",
+        "dependencia python"
+      ]
+    },
+    {
+      "id": "package-rust",
+      "name": "Rust packages",
+      "category": "dev",
+      "description": "Rust crate metadata from crates.io.",
+      "keywords": [
+        "crates",
+        "crates.io",
+        "rust package",
+        "pacote rust",
+        "cargo",
+        "rust",
+        "crate",
+        "dependencia rust"
+      ]
+    },
+    {
+      "id": "package-ruby",
+      "name": "Ruby packages",
+      "category": "dev",
+      "description": "Ruby gem metadata from RubyGems.",
+      "keywords": [
+        "rubygems",
+        "ruby gem",
+        "gem",
+        "pacote ruby",
+        "ruby",
+        "gems",
+        "dependencia ruby"
+      ]
+    },
+    {
+      "id": "package-java",
+      "name": "Java packages",
+      "category": "dev",
+      "description": "Java artifact metadata from Maven Central.",
+      "keywords": [
+        "maven",
+        "maven central",
+        "java package",
+        "pacote java",
+        "jar",
+        "java dependency",
+        "dependencia java",
+        "java",
+        "artefato java"
+      ]
+    },
+    {
+      "id": "package-multi-registry",
+      "name": "Multi-registry packages",
+      "category": "dev",
+      "description": "Package and dependency metadata across several language registries.",
+      "keywords": [
+        "package registry",
+        "registros de pacotes",
+        "dependencias",
+        "dependencies",
+        "multiple registries",
+        "varios registros",
+        "libraries.io",
+        "open source packages",
+        "pacotes open source",
+        "registro de pacotes",
+        "varios registros de pacotes"
+      ]
+    },
+    {
+      "id": "container-images",
+      "name": "Container images",
+      "category": "dev",
+      "description": "Container image repositories, tags and metadata.",
+      "keywords": [
+        "container",
+        "containers",
+        "docker",
+        "imagem de container",
+        "container image",
+        "dockerhub",
+        "imagem docker",
+        "oci image",
+        "imagem de container docker"
+      ]
+    },
+    {
+      "id": "fx-rates",
+      "name": "FX rates",
+      "category": "finance",
+      "description": "Foreign exchange reference and conversion rates.",
+      "keywords": [
+        "exchange rate",
+        "taxa de cambio",
+        "cambio",
+        "cotacao",
+        "currency conversion",
+        "conversao de moeda",
+        "forex",
+        "moedas",
+        "dolar",
+        "euro",
+        "taxa de cambio atual"
+      ]
+    },
+    {
+      "id": "central-bank-data",
+      "name": "Central bank data",
+      "category": "finance",
+      "description": "Official central-bank statistics such as policy rates and series.",
+      "keywords": [
+        "central bank",
+        "banco central",
+        "ecb",
+        "bce",
+        "juros",
+        "interest rate",
+        "politica monetaria",
+        "monetary policy",
+        "taxa de juros",
+        "banco central europeu",
+        "dados do banco central"
+      ]
+    },
+    {
+      "id": "stock-quotes",
+      "name": "Stock quotes",
+      "category": "finance",
+      "description": "Equity prices and market data for listed tickers.",
+      "keywords": [
+        "stock quotes",
+        "stock quote",
+        "cotacao de acoes",
+        "stock price",
+        "stock prices",
+        "mercado de acoes",
+        "stock market",
+        "ticker",
+        "bolsa",
+        "bolsa de valores",
+        "trading",
+        "ibovespa",
+        "acoes",
+        "equity"
+      ]
+    },
+    {
+      "id": "crypto-prices",
+      "name": "Crypto prices",
+      "category": "finance",
+      "description": "Cryptocurrency prices, market caps and volume.",
+      "keywords": [
+        "crypto",
+        "cripto",
+        "criptomoedas",
+        "bitcoin",
+        "ethereum",
+        "preco de cripto",
+        "cryptocurrency",
+        "moeda digital",
+        "coin",
+        "btc",
+        "preco de bitcoin",
+        "cotacao de cripto"
+      ]
+    },
+    {
+      "id": "translation",
+      "name": "Translation",
+      "category": "ai-tools",
+      "description": "Translate text between natural languages.",
+      "keywords": [
+        "translation",
+        "traducao",
+        "traduzir",
+        "translate",
+        "idioma",
+        "language",
+        "portugues",
+        "ingles",
+        "translator",
+        "tradutor",
+        "traduzir texto",
+        "traducao de texto"
+      ]
+    },
+    {
+      "id": "grammar-check",
+      "name": "Grammar check",
+      "category": "ai-tools",
+      "description": "Detect spelling, grammar and style problems in text.",
+      "keywords": [
+        "grammar",
+        "gramatica",
+        "correcao",
+        "correcao gramatical",
+        "spelling",
+        "ortografia",
+        "proofread",
+        "revisar texto",
+        "writing check",
+        "revisao de texto",
+        "corrigir texto"
+      ]
+    },
+    {
+      "id": "toxicity-moderation",
+      "name": "Toxicity moderation",
+      "category": "ai-tools",
+      "description": "Score text for toxicity, harassment and abusive language.",
+      "keywords": [
+        "toxicity",
+        "toxicidade",
+        "moderacao",
+        "moderation",
+        "conteudo toxico",
+        "harassment",
+        "assedio",
+        "abuse",
+        "insulto",
+        "hate speech",
+        "discurso de odio",
+        "moderacao de conteudo"
+      ]
+    },
+    {
+      "id": "ocr-vision",
+      "name": "OCR and vision",
+      "category": "ai-tools",
+      "description": "Extract text and labels from images and scanned documents.",
+      "keywords": [
+        "ocr",
+        "optical character recognition",
+        "reconhecimento de texto",
+        "reconhecimento optico de caracteres",
+        "text recognition",
+        "extrair texto",
+        "extract text",
+        "ler texto",
+        "ler texto de imagem",
+        "read text",
+        "imagem para texto",
+        "image to text",
+        "escanear documento",
+        "document scan",
+        "ocr de imagem"
+      ]
+    },
+    {
+      "id": "transactional-email",
+      "name": "Transactional email",
+      "category": "communication",
+      "description": "Send transactional and notification email through an API.",
+      "keywords": [
+        "email",
+        "e-mail",
+        "enviar email",
+        "transactional email",
+        "email transacional",
+        "notificacao por email",
+        "disparo de email",
+        "smtp",
+        "mandar email",
+        "envio de email"
+      ]
+    },
+    {
+      "id": "push-notifications",
+      "name": "Push notifications",
+      "category": "communication",
+      "description": "Deliver real-time push notifications to devices or browsers.",
+      "keywords": [
+        "push notification",
+        "notificacao push",
+        "push",
+        "notificacao",
+        "alerta",
+        "notification",
+        "aviso",
+        "notificar",
+        "enviar notificacao",
+        "notificacao em tempo real"
+      ]
+    },
+    {
+      "id": "chat-bot-messaging",
+      "name": "Bot messaging",
+      "category": "communication",
+      "description": "Send and receive chat messages through a messaging bot.",
+      "keywords": [
+        "bot messaging",
+        "mensageria de bot",
+        "telegram",
+        "bot",
+        "chat bot",
+        "mensagem",
+        "message",
+        "telegram bot",
+        "bot de mensagem",
+        "enviar mensagem",
+        "mensagem de bot"
+      ]
+    },
+    {
+      "id": "calendar",
+      "name": "Calendar",
+      "category": "productivity",
+      "description": "Read and write calendar events and schedules.",
+      "keywords": [
+        "calendar",
+        "calendario",
+        "agenda",
+        "eventos",
+        "events",
+        "compromissos",
+        "scheduling",
+        "agendamento",
+        "reuniao",
+        "meeting",
+        "criar evento"
+      ]
+    },
+    {
+      "id": "notes-docs",
+      "name": "Notes and docs",
+      "category": "productivity",
+      "description": "Read and write notes, pages and structured documents.",
+      "keywords": [
+        "notes",
+        "notas",
+        "documentos",
+        "documents",
+        "docs",
+        "notion",
+        "wiki",
+        "paginas",
+        "pages",
+        "base de conhecimento",
+        "knowledge base",
+        "anotacoes"
+      ]
+    },
+    {
+      "id": "task-management",
+      "name": "Task management",
+      "category": "productivity",
+      "description": "Create and track tasks, projects and to-do lists.",
+      "keywords": [
+        "tasks",
+        "tarefas",
+        "todo",
+        "to-do",
+        "task",
+        "gerenciamento de tarefas",
+        "produtividade",
+        "productivity",
+        "projeto",
+        "project",
+        "lista de tarefas",
+        "criar tarefa"
+      ]
+    },
+    {
+      "id": "earthquakes",
+      "name": "Earthquakes",
+      "category": "science",
+      "description": "Real-time and historical earthquake events with magnitude and location.",
+      "keywords": [
+        "earthquake",
+        "terremoto",
+        "sismo",
+        "tremores",
+        "seismic",
+        "sismico",
+        "usgs",
+        "desastre natural",
+        "abalo sismico",
+        "atividade sismica",
+        "terremotos recentes"
+      ]
+    },
+    {
+      "id": "dataset-dois",
+      "name": "Dataset DOIs",
+      "category": "science",
+      "description": "DOI metadata for research datasets and software.",
+      "keywords": [
+        "dataset doi",
+        "doi de dataset",
+        "dataset",
+        "conjuntos de dados",
+        "research data",
+        "dados de pesquisa",
+        "data citation",
+        "citacao de dados",
+        "dados cientificos",
+        "doi de dados",
+        "conjunto de dados"
+      ]
+    }
+  ]
+}

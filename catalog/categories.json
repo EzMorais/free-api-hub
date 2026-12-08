@@ -1,0 +1,64 @@
+{
+  "categories": [
+    {
+      "id": "llm",
+      "name": "LLMs & Embeddings",
+      "description": "Chat, inference, embeddings and reranking."
+    },
+    {
+      "id": "search",
+      "name": "Search & Knowledge",
+      "description": "Web, scholarly, encyclopedia and community search."
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "description": "Images, books, GIFs and public media metadata."
+    },
+    {
+      "id": "data",
+      "name": "Reference Data",
+      "description": "Public reference datasets and reference lookups."
+    },
+    {
+      "id": "geo",
+      "name": "Geospatial",
+      "description": "Geocoding, address matching and IP location."
+    },
+    {
+      "id": "weather",
+      "name": "Weather",
+      "description": "Forecasts and meteorological data."
+    },
+    {
+      "id": "dev",
+      "name": "Developer Tools",
+      "description": "Source control and package registries."
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "description": "FX, central-bank, market and crypto data."
+    },
+    {
+      "id": "ai-tools",
+      "name": "AI Utilities",
+      "description": "Translation, grammar, moderation and vision."
+    },
+    {
+      "id": "communication",
+      "name": "Communication",
+      "description": "Email, messaging and push notification APIs."
+    },
+    {
+      "id": "productivity",
+      "name": "Productivity",
+      "description": "Calendar, workspace and task APIs."
+    },
+    {
+      "id": "science",
+      "name": "Science",
+      "description": "Research papers and scientific event data."
+    }
+  ]
+}

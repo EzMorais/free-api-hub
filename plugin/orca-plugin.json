@@ -1,0 +1,38 @@
+{
+  "manifestVersion": 2,
+  "id": "free-api-hub",
+  "name": "Free API Hub",
+  "version": "0.1.0",
+  "description": "Browse free APIs, curated stacks, live health checks and secure keys.",
+  "engines": {
+    "orca": ">=1.4.291"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "free-api-hub",
+        "title": "Free API Hub",
+        "icon": "plug",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "statusBarItems": [
+      { "id": "health", "text": "Free APIs: idle", "icon": "plug", "tone": "neutral", "tooltip": "Free API Hub health" }
+    ],
+    "mcpServers": [
+      { "name": "free-api-hub", "command": "node", "args": ["D:/Projetos/free-api-hub/mcp/server.mjs"] }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "secrets:own"
+    }
+  ]
+}

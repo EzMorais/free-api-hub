@@ -1,0 +1,119 @@
+{
+  "stacks": [
+    {
+      "id": "agent-core",
+      "name": "Agent Core",
+      "description": "Chat and retrieval for agents",
+      "useCases": [
+        "agent core"
+      ],
+      "fallback": [
+        "groq",
+        "google-ai-studio",
+        "openrouter-free",
+        "cloudflare-workers-ai",
+        "cohere-trial"
+      ],
+      "envKeys": [
+        "GROQ_API_KEY",
+        "GEMINI_API_KEY",
+        "OPENROUTER_API_KEY",
+        "CLOUDFLARE_API_TOKEN",
+        "COHERE_API_KEY"
+      ],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    },
+    {
+      "id": "web-research",
+      "name": "Web Research",
+      "description": "Search, scholarly discovery and open knowledge",
+      "useCases": [
+        "web research"
+      ],
+      "fallback": [
+        "wikipedia",
+        "wikidata",
+        "crossref",
+        "openalex",
+        "stackexchange"
+      ],
+      "envKeys": [
+        "STACKEXCHANGE_KEY"
+      ],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "description": "Licensed media discovery and book metadata",
+      "useCases": [
+        "media"
+      ],
+      "fallback": [
+        "wikimedia-commons",
+        "picsum",
+        "openlibrary",
+        "nasa",
+        "pexels"
+      ],
+      "envKeys": [
+        "NASA_API_KEY",
+        "PEXELS_API_KEY"
+      ],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    },
+    {
+      "id": "geo-weather",
+      "name": "Geo & Weather",
+      "description": "Geocoding and forecasts",
+      "useCases": [
+        "geo weather"
+      ],
+      "fallback": [
+        "open-meteo",
+        "noaa-weather",
+        "nominatim",
+        "photon",
+        "us-census-geocoder"
+      ],
+      "envKeys": [],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    },
+    {
+      "id": "data-intel",
+      "name": "Data Intelligence",
+      "description": "Reference, research and finance data",
+      "useCases": [
+        "data intel"
+      ],
+      "fallback": [
+        "world-bank",
+        "rest-countries",
+        "frankfurter",
+        "ecb-data",
+        "open-food-facts"
+      ],
+      "envKeys": [],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    },
+    {
+      "id": "dev-tools",
+      "name": "Developer Tools",
+      "description": "Source and package metadata",
+      "useCases": [
+        "dev tools"
+      ],
+      "fallback": [
+        "github-rest",
+        "npm-registry",
+        "pypi",
+        "crates-io",
+        "maven-central"
+      ],
+      "envKeys": [
+        "GITHUB_TOKEN"
+      ],
+      "notes": "Use first available provider; fall back on 429/5xx. Confirm limits and terms before production."
+    }
+  ]
+}
