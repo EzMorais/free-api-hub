@@ -61,7 +61,7 @@ node cli/hub.mjs account auto groq            # keep the active account while re
 eval "$(node cli/hub.mjs account env groq --shell)"
 ```
 
-Other commands: `account list|status|use|next|reset|remove|login|signup`. Accounts live in `~/.free-api-hub/accounts.json` (`FREEEAPI_HOME` or `HUB_HOME` moves it); the file holds references (env var names, CLI names), never secrets. Status is computed on read: `ready`, `exhausted`, `cooldown`, `login-required`, `disabled`. `pick` treats a keyed API as ready when any of its accounts is ready and names the account in `--json`. The registry of 47 providers is `catalog/account-providers.json`; see [docs/ACCOUNTS.md](docs/ACCOUNTS.md) for the full credential-path table, timer semantics and security trade-offs, and [CONTRIBUTING.md](CONTRIBUTING.md) to add a provider.
+Other commands: `account list|status|use|next|reset|remove|login|signup`. Accounts live in `~/.free-api-hub/accounts.json` (`FREEEAPI_HOME` or `HUB_HOME` moves it); the file holds references (env var names, CLI names), never secrets. Status is computed on read: `ready`, `exhausted`, `cooldown`, `login-required`, `panel-only`, `disabled`. The CLI/MCP see `.env`/process-env keys and CLI logins; an account whose key lives only in Orca's encrypted plugin secrets is `panel-only` there and is not auto-selected by `pick`/`next` until the key is also in `.env`. The panel sees Orca secrets. `pick` names the chosen account in `--json`. The registry of 47 providers is `catalog/account-providers.json`; see [docs/ACCOUNTS.md](docs/ACCOUNTS.md) for the full credential-path table, the "who sees which credential" matrix, timer semantics and security trade-offs, and [CONTRIBUTING.md](CONTRIBUTING.md) to add a provider.
 
 ## Install the Orca plugin
 
