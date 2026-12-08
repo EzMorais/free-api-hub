@@ -3,6 +3,8 @@ import readline from 'node:readline'
 import { findApi, findStack, hubRoot, listStacks, loadCatalog, loadHealth, pickApis, queryCatalog } from '../lib/catalog.mjs'
 import { runChecks } from '../lib/probe.mjs'
 import { readEnv } from '../lib/env.mjs'
+import { accountsFile, describeAccount, findAccount, listAccounts, loadAccounts, markUsed, nextAccount, saveAccounts, summarizeAccounts } from '../lib/accounts.mjs'
+import { discoverProviders, findProvider, loadProviderRegistry } from '../lib/account-providers.mjs'
 
 const tools = [
   { name: 'free_apis_search', description: 'Search the free API catalog.', inputSchema: { type: 'object', properties: { query: { type: 'string' }, category: { type: 'string' }, tag: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } } } },
@@ -11,7 +13,11 @@ const tools = [
   { name: 'free_apis_capabilities', description: 'Automatic selection: list capabilities with their API counts and top API.', inputSchema: { type: 'object', properties: {} } },
   { name: 'free_apis_stacks', description: 'List curated fallback stacks or get one by id.', inputSchema: { type: 'object', properties: { id: { type: 'string' } } } },
   { name: 'free_apis_check', description: 'Check API availability with bounded concurrency and a six-hour cache. With no ids or category it checks every API.', inputSchema: { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' }, maxItems: 500 }, category: { type: 'string' }, force: { type: 'boolean' } } } },
-  { name: 'free_apis_categories', description: 'List categories and their API counts.', inputSchema: { type: 'object', properties: {} } }
+  { name: 'free_apis_categories', description: 'List categories and their API counts.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'free_apis_accounts', description: 'Account pool: accounts per provider with status (ready, exhausted, cooldown, login-required, disabled), usage and reset timers. Never returns secrets.', inputSchema: { type: 'object', properties: { provider: { type: 'string' } } } },
+  { name: 'free_apis_account_next', description: 'Rotate to the next ready account for a provider and make it active. Returns the account, its env key and the canonical env key to export it as.', inputSchema: { type: 'object', properties: { provider: { type: 'string' } }, required: ['provider'] } },
+  { name: 'free_apis_account_mark', description: 'Record usage on an account (default 1 request). Optional resetInSeconds sets the provider-reported reset; cooldownSeconds pauses the account, for example after HTTP 429.', inputSchema: { type: 'object', properties: { account: { type: 'string' }, used: { type: 'integer', minimum: 0, maximum: 1000000000 }, tokens: { type: 'integer', minimum: 0, maximum: 1000000000000 }, resetInSeconds: { type: 'integer', minimum: 0, maximum: 31622400 }, cooldownSeconds: { type: 'integer', minimum: 0, maximum: 31622400 } }, required: ['account'] } },
+  { name: 'free_apis_account_paths', description: 'Where known CLIs keep credentials on this machine, whether the CLI is installed and the files exist, and how to log in. Never returns secrets.', inputSchema: { type: 'object', properties: { provider: { type: 'string' } } } }
 ]
 for (const tool of tools) tool.inputSchema.additionalProperties = false
 const toolsByName = new Map(tools.map((tool) => [tool.name, tool]))
@@ -48,7 +54,58 @@ async function assertCategory(category) {
   if (!data.categories.some((item) => item.id === category)) throw new ToolInputError(`Unknown category "${category}"; use one of ${data.categories.map((item) => item.id).join(', ')}`)
 }
 
+async function assertProvider(id) {
+  if (id === undefined) return null
+  const provider = await findProvider(id)
+  if (!provider) throw new ToolInputError(`Unknown provider "${id}"; use one of ${(await loadProviderRegistry()).providers.map((item) => item.id).join(', ')}`)
+  return provider
+}
+
+// Env-backed accounts count only while their env var is set; others trust their status.
+async function credentialCheck() {
+  const env = await readEnv(hubRoot)
+  return (account) => (account.credential.type === 'env' ? Boolean(String(env[account.envKey] ?? '').trim()) : undefined)
+}
+
 async function callTool(name, input = {}) {
+  if (name === 'free_apis_accounts') {
+    await assertProvider(input.provider)
+    const now = Date.now()
+    const hasCredential = await credentialCheck()
+    const store = await loadAccounts({ now })
+    return { file: accountsFile(), summary: summarizeAccounts(store, { now, hasCredential }), accounts: listAccounts(store, input.provider).map((account) => describeAccount(account, store, { now, hasCredential: hasCredential(account) })) }
+  }
+  if (name === 'free_apis_account_next') {
+    const provider = await assertProvider(input.provider)
+    const now = Date.now()
+    const hasCredential = await credentialCheck()
+    const store = await loadAccounts({ now })
+    if (!listAccounts(store, provider.id).length) throw new ToolInputError(`No ${provider.id} accounts; add one with: node cli/hub.mjs account add ${provider.id}`)
+    const previous = store.active[provider.id] ?? null
+    const chosen = nextAccount(store, provider.id, { now, hasCredential })
+    if (!chosen) {
+      const waiting = listAccounts(store, provider.id).map((account) => describeAccount(account, store, { now, hasCredential: hasCredential(account) })).filter((item) => item.resetInMs !== null).sort((a, b) => a.resetInMs - b.resetInMs)[0]
+      return { provider: provider.id, account: null, nextReadyIn: waiting?.resetIn ?? null, nextReadyAccount: waiting?.id ?? null }
+    }
+    store.active[provider.id] = chosen.id
+    await saveAccounts(store)
+    const described = describeAccount(chosen, store, { now, hasCredential: hasCredential(chosen) })
+    return { provider: provider.id, switched: chosen.id !== previous, account: { id: described.id, label: described.label, status: described.status, resetAt: described.window.resetAt, resetIn: described.resetIn, usage: described.usage }, envKey: chosen.envKey, exportAs: provider.envKey ?? chosen.envKey, credential: chosen.credential.type }
+  }
+  if (name === 'free_apis_account_mark') {
+    const now = Date.now()
+    const store = await loadAccounts({ now })
+    if (!findAccount(store, input.account)) throw new ToolInputError(`Unknown account "${input.account}"; list them with free_apis_accounts`)
+    const account = markUsed(store, input.account, { used: input.used ?? 1, tokens: input.tokens ?? 0, resetIn: input.resetInSeconds === undefined ? undefined : input.resetInSeconds * 1000, cooldown: input.cooldownSeconds === undefined ? undefined : input.cooldownSeconds * 1000, now })
+    await saveAccounts(store)
+    const hasCredential = await credentialCheck()
+    return describeAccount(account, store, { now, hasCredential: hasCredential(account) })
+  }
+  if (name === 'free_apis_account_paths') {
+    await assertProvider(input.provider)
+    const providers = await discoverProviders({ ids: input.provider ? [input.provider] : undefined, runStatus: false })
+    return { providers, total: providers.length }
+  }
   if (name === 'free_apis_search') {
     await assertCategory(input.category)
     const result = await queryCatalog({ query: input.query, category: input.category, tag: input.tag, limit: Math.min(100, Number(input.limit) || 50) })

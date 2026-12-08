@@ -238,3 +238,60 @@ test('stacks resolve step names and mark the first ready step from configured ke
   assert.equal(JSON.stringify(stacks).includes('"k"'), false)
   await worker.deactivate()
 })
+
+test('accounts: panel-added keys live in Orca secrets, rotate, record usage and never leak', async () => {
+  const { mkdtempSync, readFileSync, rmSync } = await import('node:fs')
+  const os = await import('node:os')
+  const path = await import('node:path')
+  const home = mkdtempSync(path.join(os.tmpdir(), 'free-api-hub-worker-'))
+  const previous = process.env.FREEEAPI_HOME
+  process.env.FREEEAPI_HOME = home
+  try {
+    const host = mockHost()
+    const worker = await mountWorker(main, { host })
+    const empty = await worker.request('accounts.list')
+    assert.equal(empty.summary.total, 0)
+    assert.ok(empty.providers.length >= 40)
+    assert.ok(empty.providers.every((provider) => !('paths' in provider)), 'no machine paths reach the panel')
+    await assert.rejects(() => worker.request('accounts.add', { provider: 'groq' }), /Paste the API key/)
+    await assert.rejects(() => worker.request('accounts.add', { provider: 'nope', value: 'x' }), /Unknown provider/)
+    await worker.request('accounts.add', { provider: 'groq', label: 'Work', value: 'groq-secret-one' })
+    const two = await worker.request('accounts.add', { provider: 'groq', label: 'Side', value: 'groq-secret-two' })
+    assert.deepEqual(two.accounts.map((item) => [item.id, item.envKey, item.credential.type, item.status, item.active]), [
+      ['groq-work', 'GROQ_API_KEY', 'orca', 'ready', true],
+      ['groq-side', 'GROQ_API_KEY_2', 'orca', 'ready', false]
+    ])
+    assert.equal((host.data().secrets as Record<string, string>).GROQ_API_KEY_2, 'groq-secret-two')
+    const cli = await worker.request('accounts.add', { provider: 'github', label: 'Main' })
+    assert.equal(cli.accounts.find((item) => item.provider === 'github')?.credential.type, 'cli')
+    await assert.rejects(() => worker.request('accounts.setKey', { account: 'github-main', value: 'x' }), /signs in through its CLI/)
+
+    const marked = await worker.request('accounts.mark', { account: 'groq-work', used: 3 })
+    assert.equal(marked.accounts.find((item) => item.id === 'groq-work')?.window.used, 3)
+    const next = await worker.request('accounts.next', { provider: 'groq' })
+    assert.deepEqual([next.account?.id, next.switched, next.exportAs], ['groq-side', true, 'GROQ_API_KEY'])
+    const used = await worker.request('accounts.use', { provider: 'groq', account: 'groq-work' })
+    assert.equal(used.accounts.find((item) => item.id === 'groq-work')?.active, true)
+    const reset = await worker.request('accounts.reset', { account: 'groq-work' })
+    assert.equal(reset.accounts.find((item) => item.id === 'groq-work')?.window.used, 0)
+
+    // Clearing GROQ_API_KEY makes groq-work need a login; the pick then reaches Groq through
+    // groq-side's own Orca secret (GROQ_API_KEY_2) and names that account.
+    await worker.request('keys.clear', { envKey: 'GROQ_API_KEY' })
+    const after = await worker.request('accounts.list')
+    assert.equal(after.accounts.find((item) => item.id === 'groq-work')?.status, 'login-required')
+    const chat = await worker.request('pick', { task: 'fast chat llm' })
+    assert.equal(chat.chosen?.id, 'groq')
+    assert.equal(chat.chosen?.account?.id, 'groq-side')
+    assert.deepEqual(chat.chosen?.accounts?.map((item) => item.status), ['login-required', 'ready'])
+    const stored = JSON.parse(readFileSync(path.join(home, 'accounts.json'), 'utf8'))
+    assert.ok(!JSON.stringify(stored).includes('groq-secret'), 'accounts.json holds references only')
+    const all = JSON.stringify([empty, two, cli, marked, next, used, reset, chat])
+    assert.ok(!all.includes('groq-secret-one') && !all.includes('groq-secret-two'), 'no secret value is ever returned')
+    await worker.deactivate()
+  } finally {
+    if (previous === undefined) delete process.env.FREEEAPI_HOME
+    else process.env.FREEEAPI_HOME = previous
+    rmSync(home, { recursive: true, force: true })
+  }
+})

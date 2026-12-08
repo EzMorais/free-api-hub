@@ -52,7 +52,7 @@ test('every tab renders without errors, warnings or refusals', async () => {
   assert.ok(view.find({ type: 'Heading', text: 'Free API Hub' }))
   assert.ok(view.find({ text: /2 APIs · 2 categories/ }))
   assert.deepEqual(view.rowsOf({ type: 'Table' }), ['open-meteo', 'groq'])
-  for (const name of ['Stacks', 'Health', 'Keys', 'About', 'Catalog']) {
+  for (const name of ['Stacks', 'Health', 'Keys', 'Accounts', 'Catalog']) {
     await view.select({ type: 'Tabs' }, name)
     assert.deepEqual(view.errors, [], name)
     assert.deepEqual(view.warnings, [], name)
@@ -214,5 +214,77 @@ test('keys save and clear without ever rendering the value, and show save errors
   await failing.press({ text: 'Save key' })
   assert.ok(failing.find({ text: /Could not save GROQ_API_KEY/ }))
   assert.deepEqual(failing.errors, [])
+  await failing.unmount()
+})
+
+const account = (id: string, label: string, patch: Record<string, unknown> = {}) => ({
+  id, provider: 'groq', label, kind: 'api-key', envKey: id === 'groq-work' ? 'GROQ_API_KEY' : 'GROQ_API_KEY_2',
+  credential: { type: 'orca', ref: id === 'groq-work' ? 'GROQ_API_KEY' : 'GROQ_API_KEY_2' },
+  window: { unit: 'hour', limit: 10, used: 0, tokens: 0, startedAt: null, resetAt: null, cooldownUntil: null },
+  disabled: false, loginRequired: false, createdAt: '2026-12-08T00:00:00.000Z', lastUsedAt: null, notes: '',
+  status: 'ready', active: false, usage: '0/10', resetIn: null, resetInMs: null, ...patch
+})
+const accountsFixture = (accounts: ReturnType<typeof account>[]) => ({
+  file: '/home/u/.free-api-hub/accounts.json',
+  summary: { total: accounts.length, ready: accounts.filter((item) => item.status === 'ready').length, exhausted: accounts.filter((item) => item.status === 'exhausted').length, cooldown: 0, 'login-required': 0, disabled: 0, nextResetAt: null, nextResetIn: accounts.some((item) => item.resetIn) ? '42m' : null },
+  accounts,
+  providers: [
+    { id: 'groq', name: 'GroqCloud', kind: 'api-key', envKey: 'GROQ_API_KEY', signupUrl: 'https://console.groq.com/', login: null, cli: null, notes: 'Credential source: the GROQ_API_KEY env var or an Orca secret.' },
+    { id: 'github', name: 'GitHub', kind: 'cli', envKey: 'GITHUB_TOKEN', signupUrl: 'https://github.com/signup', login: ['gh', 'auth', 'login', '--web'], cli: 'gh', notes: 'Token source: gh auth token.' }
+  ]
+})
+
+test('accounts tab lists accounts, acts on the selected one and rotates to the next ready', async () => {
+  const work = account('groq-work', 'Work', { active: true, status: 'exhausted', usage: '10/10', window: { unit: 'hour', limit: 10, used: 10, tokens: 0, startedAt: '2026-12-08T00:00:00.000Z', resetAt: '2026-12-08T01:00:00.000Z', cooldownUntil: null }, resetIn: '42m', resetInMs: 2520000 })
+  const side = account('groq-side', 'Side')
+  const before = accountsFixture([work, side])
+  const rotated = accountsFixture([{ ...work, active: false }, { ...side, active: true }])
+  const host = hostWith({
+    'accounts.refresh': () => before,
+    'accounts.use': () => before,
+    'accounts.mark': () => before,
+    'accounts.reset': () => before,
+    'accounts.setKey': () => before,
+    'accounts.add': () => before,
+    'accounts.next': () => ({ provider: 'groq', account: { ...side, active: true }, switched: true, exportAs: 'GROQ_API_KEY', nextReadyIn: null, state: rotated })
+  })
+  const view = await mount(panel, { host })
+  await view.select({ type: 'Tabs' }, 'Accounts')
+  assert.ok(view.find({ text: /2 accounts · 1 ready · 1 exhausted · next reset in 42m/ }))
+  assert.deepEqual(view.rowsOf({ label: 'Accounts' }), ['groq-work', 'groq-side'])
+  assert.deepEqual(view.columnsOf({ label: 'Accounts' }, { width: 340 }), ['account', 'status'])
+  assert.deepEqual(view.columnsOf({ label: 'Accounts' }, { width: 440 }), ['account', 'status', 'usage', 'reset'])
+  await view.selectRows({ label: 'Accounts' }, ['groq-work'])
+  assert.ok(view.find({ type: 'Badge', text: 'Exhausted' }))
+  assert.ok(view.find({ text: /in 42m/ }))
+  await view.press({ text: 'Mark used' })
+  assert.ok(view.find({ text: /Recorded one use on Work/ }))
+  await view.press({ text: 'Next ready' })
+  assert.ok(view.find({ type: 'Callout', label: 'Active GroqCloud account: Side' }))
+  assert.ok(view.find({ text: /Export GROQ_API_KEY_2 as GROQ_API_KEY/ }))
+  await view.type({ label: 'Replace key (Orca secret)' }, 'gsk-panel-secret', { submit: true })
+  assert.equal(JSON.stringify(view.tree()).includes('gsk-panel-secret'), false, 'the typed key is never rendered back')
+  const sent = host.callsOf('plugin.request').map((call) => JSON.stringify(call))
+  assert.ok(sent.some((call) => call.includes('accounts.setKey')))
+  assert.ok(sent.some((call) => call.includes('accounts.next') && call.includes('groq')))
+  assert.deepEqual(view.errors, [])
+  await view.unmount()
+})
+
+test('accounts tab shows CLI login info without running anything, and an empty state', async () => {
+  const view = await mount(panel, { host: hostWith({ 'accounts.refresh': () => accountsFixture([]) }) })
+  await view.select({ type: 'Tabs' }, 'Accounts')
+  assert.ok(view.find({ type: 'EmptyState', label: 'No accounts yet' }))
+  await view.select({ label: 'Provider' }, 'github')
+  assert.ok(view.find({ text: 'gh auth login --web' }))
+  assert.ok(view.find({ text: 'Copy login command' }))
+  assert.equal(view.find({ label: 'API key (saved in Orca secrets)' }), null, 'CLI providers get no key field')
+  await view.select({ label: 'Provider' }, 'groq')
+  assert.ok(view.find({ label: 'API key (saved in Orca secrets)' }))
+  assert.deepEqual(view.errors, [])
+  await view.unmount()
+  const failing = await mount(panel, { host: hostWith({ 'accounts.refresh': () => { throw hostError('unavailable', 'no worker') } }) })
+  await failing.select({ type: 'Tabs' }, 'Accounts')
+  assert.ok(failing.find({ type: 'Callout', label: 'Accounts unavailable' }))
   await failing.unmount()
 })

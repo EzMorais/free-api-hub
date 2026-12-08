@@ -1,0 +1,635 @@
+{
+  "generatedAt": "2026-12-08T02:26:21.427Z",
+  "machine": "local",
+  "summary": {
+    "total": 69,
+    "probed": 1,
+    "cached": 37,
+    "probeOk": 37,
+    "probeFailed": 1,
+    "needsKey": 31
+  },
+  "results": {
+    "wikipedia": {
+      "status": 200,
+      "latencyMs": 835,
+      "checkedAt": "2026-12-08T00:59:22Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "wikidata": {
+      "status": 200,
+      "latencyMs": 1523,
+      "checkedAt": "2026-12-08T00:59:22Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "crossref": {
+      "status": 200,
+      "latencyMs": 1677,
+      "checkedAt": "2026-12-08T00:59:22Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "openalex": {
+      "status": 200,
+      "latencyMs": 1921,
+      "checkedAt": "2026-12-08T00:59:22Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "hacker-news": {
+      "status": 200,
+      "latencyMs": 903,
+      "checkedAt": "2026-12-08T00:59:22Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "duckduckgo-instant-answer": {
+      "status": 200,
+      "latencyMs": 243,
+      "checkedAt": "2026-12-08T02:26:21.674Z",
+      "result": "probe-ok",
+      "cached": false,
+      "attempts": 1,
+      "error": null
+    },
+    "wikipedia-opensearch": {
+      "status": 200,
+      "latencyMs": 553,
+      "checkedAt": "2026-12-08T00:59:22Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "internet-archive": {
+      "status": 200,
+      "latencyMs": 3618,
+      "checkedAt": "2026-12-08T00:59:23Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "wikimedia-commons": {
+      "status": 200,
+      "latencyMs": 1285,
+      "checkedAt": "2026-12-08T00:59:23Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "picsum": {
+      "status": 200,
+      "latencyMs": 929,
+      "checkedAt": "2026-12-08T00:59:23Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "openlibrary": {
+      "status": 200,
+      "latencyMs": 1197,
+      "checkedAt": "2026-12-08T00:59:23Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "gutenberg": {
+      "status": 200,
+      "latencyMs": 531,
+      "checkedAt": "2026-12-08T01:08:22Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "rest-countries": {
+      "status": 200,
+      "latencyMs": 271,
+      "checkedAt": "2026-12-08T00:59:24Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "world-bank": {
+      "status": 200,
+      "latencyMs": 636,
+      "checkedAt": "2026-12-08T00:59:24Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "open-food-facts": {
+      "status": 200,
+      "latencyMs": 1437,
+      "checkedAt": "2026-12-08T01:08:22Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "datacite": {
+      "status": 200,
+      "latencyMs": 1287,
+      "checkedAt": "2026-12-08T01:08:22Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "pokeapi": {
+      "status": 200,
+      "latencyMs": 157,
+      "checkedAt": "2026-12-08T00:59:24Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "nager-date": {
+      "status": 200,
+      "latencyMs": 171,
+      "checkedAt": "2026-12-08T00:59:24Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "genderize": {
+      "status": 200,
+      "latencyMs": 859,
+      "checkedAt": "2026-12-08T00:59:24Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "open-meteo": {
+      "status": 200,
+      "latencyMs": 763,
+      "checkedAt": "2026-12-08T00:59:25Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "noaa-weather": {
+      "status": 200,
+      "latencyMs": 419,
+      "checkedAt": "2026-12-08T00:59:25Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "nominatim": {
+      "status": 200,
+      "latencyMs": 963,
+      "checkedAt": "2026-12-08T00:59:25Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "photon": {
+      "status": 200,
+      "latencyMs": 1593,
+      "checkedAt": "2026-12-08T00:59:26Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "us-census-geocoder": {
+      "status": 200,
+      "latencyMs": 1042,
+      "checkedAt": "2026-12-08T00:59:26Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "bigdatacloud-ip": {
+      "status": 200,
+      "latencyMs": 635,
+      "checkedAt": "2026-12-08T00:59:26Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "npm-registry": {
+      "status": 200,
+      "latencyMs": 146,
+      "checkedAt": "2026-12-08T00:59:27Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "pypi": {
+      "status": 200,
+      "latencyMs": 174,
+      "checkedAt": "2026-12-08T00:59:27Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "crates-io": {
+      "status": 200,
+      "latencyMs": 1287,
+      "checkedAt": "2026-12-08T01:08:21Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "rubygems": {
+      "status": 200,
+      "latencyMs": 371,
+      "checkedAt": "2026-12-08T00:59:27Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "maven-central": {
+      "status": null,
+      "latencyMs": 15052,
+      "checkedAt": "2026-12-08T01:08:21Z",
+      "result": "probe-failed",
+      "cached": true,
+      "attempts": 0,
+      "error": "curl: (28) Operation timed out after 15000 milliseconds with 0 bytes received"
+    },
+    "frankfurter": {
+      "status": 200,
+      "latencyMs": 232,
+      "checkedAt": "2026-12-08T00:59:27Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "ecb-data": {
+      "status": 200,
+      "latencyMs": 1237,
+      "checkedAt": "2026-12-08T01:08:21Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "coinpaprika": {
+      "status": 200,
+      "latencyMs": 567,
+      "checkedAt": "2026-12-08T00:59:28Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "languagetool": {
+      "status": 200,
+      "latencyMs": 1376,
+      "checkedAt": "2026-12-08T00:59:28Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "libretranslate-demo": {
+      "status": 200,
+      "latencyMs": 1455,
+      "checkedAt": "2026-12-08T00:59:29Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "ntfy": {
+      "status": 200,
+      "latencyMs": 10025,
+      "checkedAt": "2026-12-08T00:59:30Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "arxiv": {
+      "status": 200,
+      "latencyMs": 1065,
+      "checkedAt": "2026-12-08T00:59:31Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "usgs-earthquake": {
+      "status": 200,
+      "latencyMs": 530,
+      "checkedAt": "2026-12-08T00:59:32Z",
+      "result": "probe-ok",
+      "cached": true,
+      "attempts": 0,
+      "error": null
+    },
+    "cerebras-inference": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.843Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "cloudflare-workers-ai": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.844Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "cohere-trial": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.844Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "google-ai-studio": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.844Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "groq": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.844Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "huggingface-inference": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.844Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "mistral-api": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.844Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "nvidia-nim": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "openrouter-free": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "sambanova-cloud": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "stackexchange": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "giphy": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "nasa": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "pexels": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "unsplash": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "geoapify": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "openweathermap": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "docker-hub": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "github-rest": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "libraries-io": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "alpha-vantage": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "coingecko": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "deepl": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "google-cloud-vision": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "perspective-api": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "brevo": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "resend": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "telegram-bot": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "google-calendar": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "notion": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    },
+    "todoist": {
+      "status": null,
+      "latencyMs": 0,
+      "checkedAt": "2026-12-08T01:42:45.845Z",
+      "result": "needs-key",
+      "cached": false,
+      "attempts": 0,
+      "error": null
+    }
+  }
+}

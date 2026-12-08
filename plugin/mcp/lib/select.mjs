@@ -8,6 +8,11 @@ import { queryCatalogData } from './query.mjs'
 // API kept only through includeMissingKeys -30. Highest score wins, ties break on id.
 // A `stale` result (older than the six-hour TTL; see lib/health.mjs ageHealthResults,
 // applied by pickApis and the plugin worker) scores like no probe result at all.
+// Accounts (optional `accounts`: { [apiId]: [{ id, label, envKey, status, active, resetAt,
+// ratio }] }, see lib/accounts.mjs accountsByApi): a keyed API is ready when its env key is
+// set or any of its accounts is ready. The account that would be used (the active one when
+// ready, else the least used ready one) decides the bonus: +25 minus up to 10 for its usage
+// ratio. Accounts never cancel a fresh failed probe. Without accounts nothing changes.
 
 export function normalizeText(value) {
   return String(value ?? '')
@@ -62,25 +67,42 @@ function healthOf(health, id) {
   return results[id] ?? null
 }
 
-function makeCandidate(api, capability, matchScore, { env, health, includeMissingKeys, allowCard }) {
+// The account selection would use: the active one when ready, else the least used ready one.
+function accountFor(list) {
+  const ready = (list ?? []).filter((account) => account.status === 'ready')
+  if (!ready.length) return null
+  return ready.find((account) => account.active) ?? [...ready].sort((a, b) => (a.ratio ?? 0) - (b.ratio ?? 0) || a.id.localeCompare(b.id))[0]
+}
+
+function makeCandidate(api, capability, matchScore, { env, health, includeMissingKeys, allowCard, accounts }) {
   const entry = (api.bestFor ?? []).find((item) => item.capability === capability)
   if (!entry) return null
   const envKey = api.envKey ?? null
   const hasKey = Boolean(envKey && String(env[envKey] ?? '').trim())
-  const ready = api.auth === 'none' || hasKey
+  const apiAccounts = envKey ? accounts?.[api.id] ?? null : null
+  const account = apiAccounts ? accountFor(apiAccounts) : null
+  const ready = api.auth === 'none' || hasKey || Boolean(account)
+  // Up to three env keys that would unlock this API: its own, then its accounts' keys.
+  const missingKeys = [...new Set([envKey, ...(apiAccounts ?? []).map((item) => item.envKey)].filter(Boolean))].slice(0, 3)
   const probe = healthOf(health, api.id)
   // `stale: true` without the aged result name (a raw panel record) is still stale.
   const result = probe?.stale === true ? 'stale' : probe?.result ?? null
   if (api.freeTier?.cardRequired && !allowCard) return { skipped: { id: api.id, reason: 'card required' } }
-  if (!ready && !includeMissingKeys) return { skipped: { id: api.id, reason: `missing ${envKey}` } }
+  const blocked = apiAccounts?.length && !account ? apiAccounts.map((item) => item.status).filter((status) => status !== 'ready') : []
+  const missingReason = blocked.length
+    ? `no ready account (${[...new Set(blocked)].join(', ')}) · missing ${missingKeys.join(', ')}`
+    : `missing ${missingKeys.join(', ')}`
+  if (!ready && !includeMissingKeys) return { skipped: { id: api.id, reason: missingReason, ...(apiAccounts?.length ? { accounts: apiAccounts.map(({ id, status, resetAt }) => ({ id, status, resetAt })) } : {}) } }
   let score = entry.score * 10 + (matchScore ?? 0)
   const reasons = [`${entry.score}/10 for ${capability}: ${entry.why}`]
   if (ready) {
-    score += 25
-    reasons.push(api.auth === 'none' ? 'no key required' : `${envKey} configured`)
+    // A ready account that is half used is worth less than a fresh one (up to -10).
+    const usagePenalty = account && !hasKey ? Math.min(10, Math.round((account.ratio ?? 0) * 10)) : 0
+    score += 25 - usagePenalty
+    reasons.push(api.auth === 'none' ? 'no key required' : hasKey ? `${envKey} configured` : `account ${account.label} ready (${account.envKey})${usagePenalty ? `, ${Math.round((account.ratio ?? 0) * 100)}% used` : ''}`)
   } else {
     score -= 30
-    reasons.push(`missing ${envKey}`)
+    reasons.push(missingReason)
   }
   if (result === 'probe-ok') {
     const latencyMs = Number(probe?.latencyMs) || 0
@@ -107,7 +129,9 @@ function makeCandidate(api, capability, matchScore, { env, health, includeMissin
       ready,
       health: result,
       baseUrl: api.baseUrl ?? null,
-      docsUrl: api.docsUrl ?? null
+      docsUrl: api.docsUrl ?? null,
+      ...(account && !hasKey ? { account: { id: account.id, label: account.label, resetAt: account.resetAt ?? null } } : {}),
+      ...(apiAccounts?.length ? { accounts: apiAccounts.map(({ id, status, resetAt }) => ({ id, status, resetAt: resetAt ?? null })) } : {})
     }
   }
 }
@@ -135,9 +159,9 @@ function sortCandidates(list) {
 }
 
 // Picks the best usable API for a task plus an ordered fallback chain.
-export function selectApis(data, { task = '', capability, env = {}, health = {}, includeMissingKeys = false, allowCard = false, limit = 5 } = {}) {
+export function selectApis(data, { task = '', capability, env = {}, health = {}, accounts = null, includeMissingKeys = false, allowCard = false, limit = 5 } = {}) {
   const safeLimit = Math.max(1, Math.min(50, Math.trunc(Number(limit) || 5)))
-  const options = { env, health, includeMissingKeys, allowCard }
+  const options = { env, health, includeMissingKeys, allowCard, accounts }
   const capabilityIds = new Set((data.capabilities ?? []).map((item) => item.id))
   const skipped = []
   const seen = new Set()

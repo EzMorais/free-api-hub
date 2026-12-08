@@ -3,7 +3,9 @@ import { loadCatalog, queryCatalog } from './lib/catalog.mjs'
 import { defaultMaxAgeMs, runChecks, summarizeResults } from './lib/probe.mjs'
 import { selectApis } from './lib/select.mjs'
 import { ageHealthResults, isStaleResult } from './lib/health.mjs'
-import type { ApiRecord, CapabilityInfo, HealthState, HealthSummary, KeyItem, PickResult, StackInfo, StackStep } from './protocol'
+import { accountsByApi, accountsFile, addAccount, describeAccount, findAccount, loadAccounts, markUsed, nextAccount, resetAccount, saveAccounts, setActive, summarizeAccounts } from './lib/accounts.mjs'
+import { loadProviderRegistry } from './lib/account-providers.mjs'
+import type { AccountInfo, AccountProviderInfo, AccountsState, ApiRecord, CapabilityInfo, HealthState, HealthSummary, KeyItem, PickResult, StackInfo, StackStep } from './protocol'
 
 const HEALTH_KEY = 'health'
 const EMPTY_SUMMARY: HealthSummary = { total: 0, probed: 0, cached: 0, probeOk: 0, probeFailed: 0, needsKey: 0, stale: 0 }
@@ -101,6 +103,59 @@ export function statusFor(health: HealthState): { id: string; text: string; tone
 
 async function setStatus(orca: OrcaWorkerApi, health: HealthState): Promise<void> {
   try { await orca.host.call('statusBar.update', statusFor(health)) } catch { /* status bar support is optional at runtime */ }
+}
+
+// ---------- accounts ----------
+
+type Store = Awaited<ReturnType<typeof loadAccounts>>
+type StoredAccount = Store['accounts'][number]
+type Registry = { providers: (AccountProviderInfo & { apiIds: string[]; defaultWindow: { unit: string; limit: number }; login: { command: string[] } | null })[] }
+
+// Orca-secret accounts are ready only while their secret exists. Env (.env) and CLI accounts
+// live outside Orca, so the worker trusts their stored status.
+async function credentialCheck(orca: OrcaWorkerApi, store: Store): Promise<(account: StoredAccount) => boolean | undefined> {
+  const orcaKeys = [...new Set(store.accounts.filter((account) => account.credential.type === 'orca' && account.envKey).map((account) => account.envKey as string))]
+  const present = new Set((await Promise.all(orcaKeys.map(async (key) => [key, Boolean(await orca.secrets.get(key))] as const))).filter(([, has]) => has).map(([key]) => key))
+  return (account) => (account.credential.type === 'orca' ? Boolean(account.envKey && present.has(account.envKey)) : undefined)
+}
+
+async function accountsState(orca: OrcaWorkerApi, store?: Store): Promise<AccountsState> {
+  const now = Date.now()
+  const current = store ?? await loadAccounts({ now })
+  const check = await credentialCheck(orca, current)
+  const registry = await loadProviderRegistry() as Registry
+  return {
+    file: accountsFile(),
+    summary: summarizeAccounts(current, { now, hasCredential: check }) as AccountsState['summary'],
+    accounts: current.accounts.map((account) => describeAccount(account, current, { now, hasCredential: check(account) }) as AccountInfo),
+    providers: registry.providers.map((provider) => ({ id: provider.id, name: provider.name, kind: provider.kind, envKey: provider.envKey, signupUrl: provider.signupUrl, login: provider.login?.command ?? null, cli: provider.cli ?? null, notes: provider.notes }))
+  }
+}
+
+async function mutateAccounts(orca: OrcaWorkerApi, change: (store: Store) => void | Promise<void>): Promise<AccountsState> {
+  const store = await loadAccounts()
+  await change(store)
+  await saveAccounts(store)
+  return accountsState(orca, store)
+}
+
+function requireString(value: unknown, name: string): string {
+  if (typeof value !== 'string' || !value.trim()) throw invalid(`${name} is required`)
+  if (value.length > MAX_QUERY) throw invalid(`${name} must be at most ${MAX_QUERY} characters`)
+  return value.trim()
+}
+
+function knownAccount(store: Store, id: unknown): StoredAccount {
+  const account = findAccount(store, requireString(id, 'account'))
+  if (!account) throw invalid(`Unknown account: ${String(id)}`)
+  return account
+}
+
+async function knownProvider(id: unknown): Promise<Registry['providers'][number]> {
+  const name = requireString(id, 'provider')
+  const provider = (await loadProviderRegistry() as Registry).providers.find((item) => item.id === name)
+  if (!provider) throw invalid(`Unknown provider: ${name}`)
+  return provider
 }
 
 // Every health mutation (read stored health, probe, merge, store, status bar, post) runs
@@ -222,7 +277,71 @@ export default function activate(orca: OrcaWorkerApi): void {
     const env = Object.fromEntries([...await configuredKeys(orca, data)].map((key) => [key, 'configured']))
     const health = await loadHealth(orca)
     // Same aging as the CLI and MCP (pickApis): a stale result is passed as `stale`, unscored.
-    return selectApis(data, { task, capability, env, health: ageHealthResults(health.results), includeMissingKeys: Boolean(input?.includeMissingKeys), limit }) as PickResult
+    const store = await loadAccounts().catch(() => null)
+    const accounts = store?.accounts.length ? accountsByApi(store, await loadProviderRegistry(), { hasCredential: await credentialCheck(orca, store) }) : null
+    return selectApis(data, { task, capability, env, health: ageHealthResults(health.results), accounts, includeMissingKeys: Boolean(input?.includeMissingKeys), limit }) as PickResult
+  })
+
+  orca.panels.handle('accounts.list', async () => accountsState(orca))
+  orca.panels.handle('accounts.refresh', async () => accountsState(orca))
+
+  // Panel-added accounts keep their key in Orca's encrypted secrets (credential type "orca").
+  orca.panels.handle('accounts.add', async (input) => {
+    const provider = await knownProvider(input?.provider)
+    const label = optionalString(input?.label, 'label', 60)
+    const value = input?.value
+    if (value !== undefined && (typeof value !== 'string' || value.length > MAX_SECRET)) throw invalid(`Key value must be text of at most ${MAX_SECRET} characters`)
+    const withKey = typeof value === 'string' && value.trim().length > 0
+    if (provider.kind !== 'cli' && !withKey) throw invalid('Paste the API key for this account')
+    let envKey: string | null = null
+    const state = await mutateAccounts(orca, (store) => {
+      const account = addAccount(store, provider, { label, credentialType: provider.kind === 'cli' ? 'cli' : 'orca' })
+      envKey = account.envKey
+    })
+    if (withKey && envKey) await orca.secrets.set(envKey, (value as string).trim())
+    return withKey ? accountsState(orca) : state
+  })
+
+  orca.panels.handle('accounts.setKey', async (input) => {
+    const value = input?.value
+    if (typeof value !== 'string' || !value.trim()) throw invalid('Key value cannot be empty')
+    if (value.length > MAX_SECRET) throw invalid(`Key value must be at most ${MAX_SECRET} characters`)
+    const store = await loadAccounts()
+    const account = knownAccount(store, input?.account)
+    if (!account.envKey) throw invalid(`${account.id} has no env key; it uses its CLI login`)
+    if (account.credential.type === 'cli') throw invalid(`${account.id} signs in through its CLI; the panel does not store its key`)
+    await orca.secrets.set(account.envKey, value.trim())
+    return mutateAccounts(orca, (fresh) => {
+      const target = knownAccount(fresh, account.id)
+      target.credential = { type: 'orca', ref: target.envKey }
+      target.loginRequired = false
+    })
+  })
+
+  orca.panels.handle('accounts.use', async (input) => {
+    const provider = await knownProvider(input?.provider)
+    return mutateAccounts(orca, (store) => { knownAccount(store, input?.account); setActive(store, provider.id, String(input?.account).trim()) })
+  })
+
+  orca.panels.handle('accounts.mark', async (input) => {
+    const used = optionalInteger(input?.used, 'used', 1, 0, 1_000_000_000)
+    return mutateAccounts(orca, (store) => { markUsed(store, knownAccount(store, input?.account).id, { used }) })
+  })
+
+  orca.panels.handle('accounts.reset', async (input) => mutateAccounts(orca, (store) => { resetAccount(store, knownAccount(store, input?.account).id) }))
+
+  // Rotates to the next ready account (least recently used first) and makes it active.
+  orca.panels.handle('accounts.next', async (input) => {
+    const provider = await knownProvider(input?.provider)
+    const store = await loadAccounts()
+    const previous = store.active[provider.id] ?? null
+    const check = await credentialCheck(orca, store)
+    const chosen = nextAccount(store, provider.id, { hasCredential: check })
+    if (chosen) { store.active[provider.id] = chosen.id; await saveAccounts(store) }
+    const state = await accountsState(orca, store)
+    const info = chosen ? state.accounts.find((item) => item.id === chosen.id) ?? null : null
+    const waiting = state.accounts.filter((item) => item.provider === provider.id && item.resetInMs !== null).sort((a, b) => (a.resetInMs ?? 0) - (b.resetInMs ?? 0))[0]
+    return { provider: provider.id, account: info, switched: Boolean(chosen) && chosen?.id !== previous, exportAs: provider.envKey ?? info?.envKey ?? null, nextReadyIn: chosen ? null : waiting?.resetIn ?? null, state }
   })
 
   orca.panels.handle('capabilities.list', async () => {

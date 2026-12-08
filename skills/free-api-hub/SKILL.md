@@ -37,4 +37,16 @@ node free-api-hub/cli/hub.mjs check open-meteo --json
 node free-api-hub/cli/hub.mjs env agent-core
 ```
 
+## Accounts
+
+When a provider has several accounts, rotate instead of failing:
+
+```sh
+node free-api-hub/cli/hub.mjs account auto groq --json        # active account, or the next ready one
+node free-api-hub/cli/hub.mjs account mark groq-work --cooldown 60s   # after HTTP 429
+node free-api-hub/cli/hub.mjs account mark groq-work --used 1 --reset-in 2h
+```
+
+MCP: `free_apis_accounts`, `free_apis_account_next`, `free_apis_account_mark`, `free_apis_account_paths`. They never return key values. Use only accounts the user owns; do not create accounts to get around a provider's limits.
+
 `pick` scores every API's recorded `bestFor` strengths for the matched capability, prefers ready keys and successful probes, and returns `{ task, capabilities, chosen, fallback, skipped }`. List and search are paginated; use `--limit` and `--offset`. `check` uses a six-hour cache unless `--force` is set. `env` prints key names with empty values only; keep credentials in process environment, a private `.env`, or Orca secrets. Never commit `.env` or paste secret values into output.

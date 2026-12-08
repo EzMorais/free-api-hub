@@ -1,3 +1,4 @@
+import './helpers/isolate.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
@@ -27,7 +28,7 @@ test('MCP stdio implements initialize, listing and all tool families', async () 
   assert.equal(messages.length, 9)
   assert.equal(messages[0].result.serverInfo.name, 'free-api-hub')
   const toolNames = messages[1].result.tools.map((tool) => tool.name)
-  assert.deepEqual(toolNames, ['free_apis_search', 'free_apis_get', 'free_apis_pick', 'free_apis_capabilities', 'free_apis_stacks', 'free_apis_check', 'free_apis_categories'])
+  assert.deepEqual(toolNames, ['free_apis_search', 'free_apis_get', 'free_apis_pick', 'free_apis_capabilities', 'free_apis_stacks', 'free_apis_check', 'free_apis_categories', 'free_apis_accounts', 'free_apis_account_next', 'free_apis_account_mark', 'free_apis_account_paths'])
   assert.equal(messages[2].result.structuredContent.items[0].id, 'open-meteo')
   assert.equal(messages[3].result.structuredContent.id, 'open-meteo')
   assert.equal(messages[4].result.structuredContent.stacks.length, 6, 'structuredContent is always an object')
@@ -125,7 +126,13 @@ test('MCP validates the JSON-RPC 2.0 envelope before dispatch', () => {
   assert.match(messages[0].error.message, /jsonrpc must be "2\.0"/)
 })
 
-test('all seven MCP tools answer through the validated envelope', () => {
+test('all eleven MCP tools answer through the validated envelope', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+  // A throwaway account store (FREEEAPI_HOME from helpers/isolate.mjs) with two Groq accounts.
+  for (const label of ['One', 'Two']) {
+    const added = spawnSync(process.execPath, [path.join(root, 'cli', 'hub.mjs'), 'account', 'add', 'groq', '--key', `value-${label}`, '--label', label, '--window', 'hour', '--limit', '5'], { encoding: 'utf8' })
+    assert.equal(added.status, 0, added.stderr)
+  }
   const calls = [
     ['free_apis_search', { query: 'weather', limit: 2 }],
     ['free_apis_get', { id: 'open-meteo' }],
@@ -133,14 +140,36 @@ test('all seven MCP tools answer through the validated envelope', () => {
     ['free_apis_capabilities', {}],
     ['free_apis_stacks', { id: 'agent-core' }],
     ['free_apis_check', { ids: ['groq'] }],
-    ['free_apis_categories', {}]
+    ['free_apis_categories', {}],
+    ['free_apis_accounts', { provider: 'groq' }],
+    ['free_apis_account_next', { provider: 'groq' }],
+    ['free_apis_account_mark', { account: 'groq-two', used: 2, tokens: 300, cooldownSeconds: 60 }],
+    ['free_apis_account_paths', { provider: 'github' }]
   ]
   const messages = exchange(calls.map(([name, args], index) => ({ jsonrpc: '2.0', id: index + 1, method: 'tools/call', params: { name, arguments: args } })))
-  assert.equal(messages.length, 7)
+  assert.equal(messages.length, 11)
   for (const [index, message] of messages.entries()) {
     assert.equal(message.id, index + 1)
     assert.equal(message.result.isError, false, `${calls[index][0]}: ${message.result.content?.[0]?.text}`)
     assert.equal(typeof message.result.structuredContent, 'object')
     assert.ok(!Array.isArray(message.result.structuredContent))
+  }
+  const [accounts, next, mark, paths] = messages.slice(7).map((message) => message.result.structuredContent)
+  assert.equal(accounts.accounts.length, 2)
+  assert.equal(accounts.summary.ready, 2)
+  assert.deepEqual([next.account.id, next.envKey, next.exportAs, next.switched], ['groq-two', 'GROQ_API_KEY_2', 'GROQ_API_KEY', true])
+  assert.deepEqual([mark.window.used, mark.window.tokens, mark.status], [2, 300, 'cooldown'])
+  assert.equal(paths.providers[0].id, 'github')
+  assert.doesNotMatch(JSON.stringify(messages), /value-One|value-Two/, 'no secret ever crosses MCP')
+  const errors = exchange([
+    { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'free_apis_account_next', arguments: {} } },
+    { jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'free_apis_account_next', arguments: { provider: 'nope' } } },
+    { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'free_apis_account_mark', arguments: { account: 'missing' } } },
+    { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'free_apis_account_mark', arguments: { account: 'groq-one', used: -1 } } },
+    { jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'free_apis_account_next', arguments: { provider: 'github' } } }
+  ])
+  for (const [index, pattern] of [[0, /missing required argument "provider"/], [1, /Unknown provider "nope"/], [2, /Unknown account "missing"/], [3, /"used" must be an integer/], [4, /No github accounts/]]) {
+    assert.equal(errors[index].result.isError, true)
+    assert.match(errors[index].result.content[0].text, pattern)
   }
 })

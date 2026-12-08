@@ -8,6 +8,7 @@ import { findApi, findStack, listStacks, loadCatalog, loadHealth, pickApis, quer
 import { runChecks, summarizeResults } from '../lib/probe.mjs'
 import { readEnv } from '../lib/env.mjs'
 import { table, toCsv, toMarkdown } from '../lib/format.mjs'
+import { accountHelp, runAccount } from './account.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
@@ -25,14 +26,17 @@ Commands:
   validate [--json]
   export --format md|json|csv [--out <file>]
   doctor [--json]
+${accountHelp}
+
+Durations: 90s, 15m, 2h, 1d, 2h30m. Accounts live in ~/.free-api-hub/accounts.json (FREEEAPI_HOME or HUB_HOME moves it).
 `
 
 class UsageError extends Error {}
 function parse(argv) {
   const positional = []
   const options = Object.create(null)
-  const booleans = new Set(['json', 'all', 'force', 'help', 'recurring', 'card-required', 'has-key', 'include-missing-keys', 'allow-card', 'check'])
-  const valued = new Set(['category', 'tag', 'auth', 'verification', 'timeout', 'max-age', 'concurrency', 'per-host', 'format', 'out', 'limit', 'offset', 'capability'])
+  const booleans = new Set(['json', 'all', 'force', 'help', 'recurring', 'card-required', 'has-key', 'include-missing-keys', 'allow-card', 'check', 'import', 'login', 'signup', 'shell', 'yes', 'keep-active', 'env'])
+  const valued = new Set(['category', 'tag', 'auth', 'verification', 'timeout', 'max-age', 'concurrency', 'per-host', 'format', 'out', 'limit', 'offset', 'capability', 'label', 'key', 'env-key', 'window', 'used', 'tokens', 'reset-in', 'cooldown'])
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (!arg.startsWith('--')) { positional.push(arg); continue }
@@ -63,6 +67,7 @@ async function run() {
   const command = args[0]
   if (!command || command === 'help' || args.includes('--help')) return output(help)
   const { positional, options } = parse(args.slice(1))
+  if (command === 'account') return runAccount({ positional, options, root, output, UsageError })
   const data = await loadCatalog()
   if (command === 'list' || command === 'search') {
     const query = command === 'search' ? positional.join(' ') : undefined
@@ -98,6 +103,7 @@ async function run() {
       const best = result.chosen
       lines.push(`Best: ${best.name} (${best.id}) — ${best.why}`)
       lines.push(`Capability: ${best.capability} · score ${best.score} · ${best.ready ? 'ready' : 'needs key'}${best.health ? ` · ${best.health}` : ''}`)
+      if (best.account) lines.push(`Account: ${best.account.label} (${best.account.id})${best.account.resetAt ? ` · resets ${best.account.resetAt}` : ''}`)
       if (result.capabilities.length > 1) lines.push(`Matched: ${result.capabilities.join(', ')}`)
       if (result.fallback.length) {
         lines.push('Fallback:')

@@ -30,7 +30,22 @@ export interface HealthSummary { total: number; probed: number; cached: number; 
 export interface HealthState { generatedAt: string | null; summary: HealthSummary; lastRun: HealthSummary | null; results: Record<string, Omit<HealthResult, 'id'>> }
 /** Only the key name, whether Orca holds a value, and the APIs that use it; never the value. */
 export interface KeyItem { envKey: string; configured: boolean; apis: readonly string[] }
-export interface PickCandidate { id: string; name: string; capability: string; score: number; reasons: readonly string[]; why: string; envKey: string | null; ready: boolean; health: string | null; baseUrl: string | null; docsUrl: string | null }
+export interface PickCandidate { id: string; name: string; capability: string; score: number; reasons: readonly string[]; why: string; envKey: string | null; ready: boolean; health: string | null; baseUrl: string | null; docsUrl: string | null; account?: { id: string; label: string; resetAt: string | null }; accounts?: readonly { id: string; status: AccountStatus; resetAt: string | null }[] }
+export type AccountStatus = 'ready' | 'exhausted' | 'cooldown' | 'login-required' | 'disabled'
+export type CredentialType = 'env' | 'orca' | 'cli' | 'none'
+/** One account profile plus computed status and timers. Never contains a secret. */
+export interface AccountInfo {
+  id: string; provider: string; label: string; kind: string; envKey: string | null
+  credential: { type: CredentialType; ref: string | null }
+  window: { unit: string; limit: number; used: number; tokens: number; startedAt: string | null; resetAt: string | null; cooldownUntil: string | null }
+  disabled: boolean; loginRequired: boolean; createdAt: string | null; lastUsedAt: string | null; notes: string
+  status: AccountStatus; active: boolean; usage: string; resetIn: string | null; resetInMs: number | null
+}
+/** Registry facts the panel needs: no paths, no tokens. */
+export interface AccountProviderInfo { id: string; name: string; kind: 'api-key' | 'cli' | 'oauth'; envKey: string | null; signupUrl: string | null; login: readonly string[] | null; cli: string | null; notes: string }
+export interface AccountsSummary { total: number; ready: number; exhausted: number; cooldown: number; 'login-required': number; disabled: number; nextResetAt: string | null; nextResetIn: string | null }
+export interface AccountsState { file: string; summary: AccountsSummary; accounts: AccountInfo[]; providers: AccountProviderInfo[] }
+export interface AccountNext { provider: string; account: AccountInfo | null; switched: boolean; exportAs: string | null; nextReadyIn: string | null }
 export interface PickResult { task: string; capabilities: readonly string[]; chosen: PickCandidate | null; fallback: readonly PickCandidate[]; skipped: readonly { id: string; reason: string }[] }
 
 declare module 'orca' {
@@ -44,6 +59,14 @@ declare module 'orca' {
     'stacks.list': { output: { stacks: StackWithSteps[] } }
     'pick': { input: { task?: string; capability?: string; limit?: number; includeMissingKeys?: boolean }; output: PickResult }
     'capabilities.list': { output: { capabilities: CapabilityInfo[] } }
+    'accounts.list': { output: AccountsState }
+    'accounts.refresh': { output: AccountsState }
+    'accounts.add': { input: { provider: string; label?: string; value?: string }; output: AccountsState }
+    'accounts.setKey': { input: { account: string; value: string }; output: AccountsState }
+    'accounts.use': { input: { provider: string; account: string }; output: AccountsState }
+    'accounts.mark': { input: { account: string; used?: number }; output: AccountsState }
+    'accounts.reset': { input: { account: string }; output: AccountsState }
+    'accounts.next': { input: { provider: string }; output: AccountNext & { state: AccountsState } }
   }
   interface PluginPanelEvents { 'health.changed': HealthState }
 }

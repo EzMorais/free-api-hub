@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { queryCatalogData } from './query.mjs'
 import { selectApis } from './select.mjs'
 import { ageHealthResults } from './health.mjs'
+import { loadSelectionAccounts } from './account-providers.mjs'
 export const hubRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 let loaded
 export async function loadCatalog() {
@@ -38,5 +39,7 @@ export async function loadHealth() {
 }
 export async function pickApis(opts = {}) {
   const data = await loadCatalog()
-  return selectApis(data, { ...opts, health: ageHealthResults(opts.health || await loadHealth(), opts.now) })
+  const health = ageHealthResults(opts.health || await loadHealth(), opts.now)
+  const accounts = opts.accounts !== undefined ? opts.accounts : await loadSelectionAccounts({ env: opts.env || {}, now: opts.now, file: opts.accountsFile })
+  return selectApis(data, { ...opts, health, accounts })
 }

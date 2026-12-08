@@ -4,7 +4,7 @@ import {
   RelativeTime, Row, Select, set, Spinner, Stack, Tab, Table, Tabs, Text,
   type OrcaNode, type PanelContext, type TableRow, type Tone
 } from 'orca'
-import type { ApiRecord, CapabilityInfo, CatalogPage, HealthState, KeyItem, PickResult, StackWithSteps } from './protocol'
+import type { AccountInfo, AccountNext, AccountProviderInfo, AccountsState, ApiRecord, CapabilityInfo, CatalogPage, HealthState, KeyItem, PickResult, StackWithSteps } from './protocol'
 
 const PAGE_SIZE = 100
 const SEARCH_DEBOUNCE_MS = 250
@@ -15,7 +15,8 @@ type CopyState = { id: string; state: 'copied' | 'manual' } | null
 type Notice = { tone: Tone; text: string } | null
 
 // Navigation and filters
-const tab = atom('tab', 'Catalog')
+// Remembered per workspace, so the panel reopens on the last tab.
+const tab = atom('tab', 'Catalog', { persist: 'workspace' })
 const searchText = atom('search', '')
 const categoryFilter = atom('category', ALL)
 // Catalog
@@ -49,6 +50,17 @@ const secretDraft = atom('secret-draft', '')
 const keyBusy = atom(false)
 const keyNotice = atom<Notice>(null)
 const secretsProtection = atom<'os-keyring' | 'unavailable' | null>(null)
+// Accounts
+const accountsState = atom<AccountsState | null>(null)
+const accountsError = atom('')
+const selectedAccount = atom('selected-account', '')
+const accountBusy = atom(false)
+const accountNotice = atom<Notice>(null)
+const accountKeyDraft = atom('account-key-draft', '')
+const lastNext = atom<AccountNext | null>(null)
+const addProvider = atom('add-provider', '')
+const addLabel = atom('add-label', '')
+const addKey = atom('add-key', '')
 // Shared
 const copied = atom<CopyState>(null)
 
@@ -176,6 +188,40 @@ async function refreshKeys(): Promise<void> {
   catch (cause) { set(keysError, errorText(cause)) }
 }
 
+async function refreshAccounts(): Promise<void> {
+  try { set(accountsState, await plugin.request('accounts.refresh')); set(accountsError, '') }
+  catch (cause) { set(accountsError, errorText(cause)) }
+}
+
+// Runs one accounts request, keeps the returned state and shows its outcome.
+async function accountAction(run: () => Promise<AccountsState>, done: string): Promise<void> {
+  if (read(accountBusy)) return
+  set(accountBusy, true); set(accountNotice, null)
+  try { set(accountsState, await run()); set(accountNotice, { tone: 'success', text: done }) }
+  catch (cause) { set(accountNotice, { tone: 'danger', text: errorText(cause) }) }
+  finally { set(accountBusy, false) }
+}
+
+async function rotateAccount(provider: string): Promise<void> {
+  if (read(accountBusy)) return
+  set(accountBusy, true); set(accountNotice, null)
+  try {
+    const result = await plugin.request('accounts.next', { provider })
+    set(accountsState, result.state)
+    set(lastNext, result)
+    if (result.account) set(selectedAccount, result.account.id)
+  } catch (cause) { set(accountNotice, { tone: 'danger', text: errorText(cause) }) }
+  finally { set(accountBusy, false) }
+}
+
+async function addPanelAccount(): Promise<void> {
+  const provider = read(addProvider)
+  if (!provider) return
+  const value = read(addKey)
+  await accountAction(() => plugin.request('accounts.add', { provider, label: read(addLabel) || undefined, value: value.trim() ? value : undefined }), 'Account added. Its key is in Orca secrets and is never shown again.')
+  if (read(accountNotice)?.tone === 'success') { set(addKey, ''); set(addLabel, '') }
+}
+
 async function saveKey(): Promise<void> {
   const envKey = read(selectedKey), value = read(secretDraft)
   if (!envKey || !value.trim() || read(keyBusy)) return
@@ -228,6 +274,7 @@ export function setup(ctx: PanelContext): void {
   void plugin.request('health.get').then((value) => set(health, value)).catch((cause) => set(healthError, errorText(cause)))
   void refreshStacks()
   void refreshKeys()
+  void refreshAccounts()
   void plugin.request('capabilities.list')
     .then(({ capabilities }: { capabilities: CapabilityInfo[] }) => set(capabilityNames, new Map(capabilities.map((item) => [item.id, item.name]))))
     .catch(() => { /* names fall back to capability ids */ })
@@ -288,7 +335,8 @@ function header(): OrcaNode {
 function pickPanel(): OrcaNode {
   const result = read(pickResult)
   const names = read(capabilityNames)
-  const unlock = [...new Set((result?.skipped ?? []).map((item) => /^missing ([A-Z0-9_]+)$/.exec(item.reason)?.[1]).filter((key): key is string => Boolean(key)))]
+  // Reasons end in "missing KEY" or "missing KEY, KEY_2, KEY_3" (up to three account keys).
+  const unlock = [...new Set((result?.skipped ?? []).flatMap((item) => /missing ([A-Z0-9_]+(?:, [A-Z0-9_]+)*)$/.exec(item.reason)?.[1]?.split(', ') ?? []))]
   return (
     <Collapsible title="Pick the best API for a task" description="Uses your saved keys and the last health check">
       <Stack gap="sm">
@@ -303,7 +351,7 @@ function pickPanel(): OrcaNode {
           <List label="Recommended order">
             {[result.chosen, ...result.fallback].map((candidate, index) => (
               <ListItem key={candidate.id} icon={index === 0 ? 'star' : 'next'} title={`${index + 1}. ${candidate.name}${index === 0 ? ' — best pick' : ''}`}
-                description={`${candidate.why} · ${candidate.ready ? (candidate.envKey ? `${candidate.envKey} saved` : 'no key needed') : `needs ${candidate.envKey}`} · ${statusLabel(candidate.health)}`}
+                description={`${candidate.why} · ${candidate.ready ? (candidate.account ? `account ${candidate.account.label}` : candidate.envKey ? `${candidate.envKey} saved` : 'no key needed') : `needs ${candidate.envKey}`} · ${statusLabel(candidate.health)}`}
                 onPress={() => void openApi(candidate.id)} />
             ))}
           </List>
@@ -434,6 +482,7 @@ function catalogTab(): OrcaNode {
             onSelectionChange={({ keys: picked }) => { if (picked[0]) openRow(picked[0]) }}
             onRowAction={({ key }) => openRow(key)} />}
       {page && rows.length ? <Text muted size="xs">Select a row for limits, caveats, examples and sources.</Text> : null}
+      <Collapsible title="About Free API Hub" description="Provenance, updates, CLI and MCP tools">{aboutContent()}</Collapsible>
     </Stack>
   )
 }
@@ -620,9 +669,137 @@ function keysTab(): OrcaNode {
   )
 }
 
-// ---------- about ----------
+// ---------- accounts ----------
 
-function aboutTab(): OrcaNode {
+const ACCOUNT_TONE: Record<string, Tone> = { ready: 'success', exhausted: 'danger', cooldown: 'warning', 'login-required': 'warning', disabled: 'neutral' }
+const ACCOUNT_LABEL: Record<string, string> = { ready: 'Ready', exhausted: 'Exhausted', cooldown: 'Cooldown', 'login-required': 'Needs login', disabled: 'Disabled' }
+
+function credentialText(account: AccountInfo): string {
+  if (account.credential.type === 'cli') return `CLI ${account.credential.ref ?? ''}`.trim()
+  if (account.credential.type === 'orca') return `Orca secret ${account.envKey}`
+  if (account.credential.type === 'env') return `.env ${account.envKey}`
+  return 'No credential yet'
+}
+
+function untilOf(account: AccountInfo): number | null {
+  return timeOf(account.status === 'cooldown' ? account.window.cooldownUntil : account.window.resetAt)
+}
+
+function loginInfo(provider: AccountProviderInfo | undefined): OrcaNode {
+  if (!provider) return null
+  const command = provider.login?.join(' ')
+  return (
+    <Stack gap="xs">
+      {command ? <Text size="sm">Sign in from a terminal (the panel never runs it):</Text> : null}
+      {command ? <Code block>{command}</Code> : null}
+      {command ? copyButton(`login:${provider.id}`, command, 'Copy login command') : null}
+      <Row gap="sm" wrap>
+        {provider.signupUrl ? <Link href={provider.signupUrl}>{provider.kind === 'cli' ? 'Account page' : 'Get an API key'}</Link> : null}
+      </Row>
+      <Text muted size="xs">{provider.notes}</Text>
+    </Stack>
+  )
+}
+
+function accountsTab(): OrcaNode {
+  const state = read(accountsState)
+  if (read(accountsError) && !state) return <Callout tone="danger" title="Accounts unavailable"><Stack gap="sm"><Text>{read(accountsError)}</Text><Button icon="refresh" onPress={() => void refreshAccounts()}>Retry</Button></Stack></Callout>
+  if (!state) return <Spinner label="Loading accounts" />
+  const busy = read(accountBusy)
+  const providers = new Map(state.providers.map((provider) => [provider.id, provider]))
+  const items = state.accounts
+  const selected = items.find((account) => account.id === read(selectedAccount))
+  const provider = selected ? providers.get(selected.provider) : undefined
+  const notice = read(accountNotice)
+  const next = read(lastNext)
+  const adding = providers.get(read(addProvider))
+  const protection = read(secretsProtection)
+  const rows: TableRow[] = items.map((account) => {
+    const until = untilOf(account)
+    return { key: account.id, cells: {
+      account: `${account.active ? '● ' : ''}${account.label} · ${providers.get(account.provider)?.name ?? account.provider}`,
+      status: ACCOUNT_LABEL[account.status] ?? account.status,
+      usage: account.usage,
+      reset: until !== null ? { type: 'relative', at: until, format: 'short' } : '—',
+      credential: credentialText(account)
+    } }
+  })
+  const { summary } = state
+  return (
+    <Stack gap="sm">
+      <Row justify="between" align="center" gap="sm" wrap>
+        <Text muted size="xs">{`${plural(summary.total, 'account')} · ${summary.ready} ready${summary.exhausted ? ` · ${summary.exhausted} exhausted` : ''}${summary.cooldown ? ` · ${summary.cooldown} cooling down` : ''}${summary['login-required'] ? ` · ${summary['login-required']} need login` : ''}${summary.nextResetIn ? ` · next reset in ${summary.nextResetIn}` : ''}`}</Text>
+        <Button size="sm" variant="ghost" icon="refresh" disabled={busy} onPress={() => void refreshAccounts()}>Refresh</Button>
+      </Row>
+      {items.length ? (
+        <Table label="Accounts" maxHeight="sm" selectionMode="single" selected={selected ? [selected.id] : []}
+          columns={[
+            { key: 'account', label: 'Account', minWidth: 'sm' },
+            { key: 'status', label: 'Status', width: 'sm' },
+            { key: 'usage', label: 'Used', width: 'sm', hideBelow: 'sm' },
+            { key: 'reset', label: 'Resets', width: 'xs', hideBelow: 'sm' },
+            { key: 'credential', label: 'Credential', hideBelow: 'md' }
+          ]}
+          rows={rows}
+          onSelectionChange={({ keys: picked }) => { set(selectedAccount, picked[0] ?? ''); set(accountKeyDraft, ''); set(accountNotice, null) }}
+          onRowAction={({ key }) => { set(selectedAccount, key); set(accountKeyDraft, ''); set(accountNotice, null) }} />
+      ) : <EmptyState icon="agent" title="No accounts yet" description="Add one below, or run node cli/hub.mjs account discover in the free-api-hub folder to find CLI logins you already have." />}
+      {next ? (
+        <Callout tone={next.account ? 'success' : 'warning'} title={next.account ? `Active ${providers.get(next.provider)?.name ?? next.provider} account: ${next.account.label}` : `No ready ${providers.get(next.provider)?.name ?? next.provider} account`}>
+          {next.account
+            ? `${next.switched ? 'Switched.' : 'Already the best choice.'} Export ${next.account.envKey ?? 'its CLI login'}${next.exportAs && next.exportAs !== next.account.envKey ? ` as ${next.exportAs}` : ''}${next.account.resetIn ? ` · resets in ${next.account.resetIn}` : ''}.`
+            : next.nextReadyIn ? `The next one frees up in ${next.nextReadyIn}.` : 'Add another account or wait for a reset.'}
+        </Callout>
+      ) : null}
+      {selected ? (
+        <Card>
+          <Stack gap="sm">
+            <Row justify="between" align="center" gap="sm" wrap>
+              <Heading level={3}>{`${selected.label}${selected.active ? ' (active)' : ''}`}</Heading>
+              <Badge tone={ACCOUNT_TONE[selected.status] ?? 'neutral'}>{ACCOUNT_LABEL[selected.status] ?? selected.status}</Badge>
+            </Row>
+            <KeyValue label="Account" items={[
+              { label: 'Provider', value: provider?.name ?? selected.provider },
+              { label: 'Credential', value: credentialText(selected), code: selected.credential.type !== 'cli' && Boolean(selected.envKey) },
+              { label: 'Usage', value: `${selected.usage} this ${selected.window.unit === 'rolling' ? 'rolling window' : selected.window.unit === '5h' ? '5-hour window' : selected.window.unit}${selected.window.limit ? '' : ' (no known limit)'}` },
+              { label: selected.status === 'cooldown' ? 'Cooldown ends' : 'Resets', value: selected.resetIn ? `in ${selected.resetIn}` : 'no timer running' },
+              { label: 'Last used', value: selected.lastUsedAt ? new Date(selected.lastUsedAt).toLocaleString() : 'never' }
+            ]} />
+            {selected.notes ? <Text muted size="xs">{selected.notes}</Text> : null}
+            <Row gap="sm" wrap>
+              <Button size="sm" icon="check" disabled={busy || selected.active} onPress={() => void accountAction(() => plugin.request('accounts.use', { provider: selected.provider, account: selected.id }), `${selected.label} is now the active ${provider?.name ?? selected.provider} account.`)}>Use</Button>
+              <Button size="sm" variant="outline" icon="add" disabled={busy} onPress={() => void accountAction(() => plugin.request('accounts.mark', { account: selected.id, used: 1 }), `Recorded one use on ${selected.label}.`)}>Mark used</Button>
+              <Button size="sm" variant="outline" icon="refresh" disabled={busy} onPress={() => void accountAction(() => plugin.request('accounts.reset', { account: selected.id }), `${selected.label}: usage and timers cleared.`)}>Reset</Button>
+              <Button size="sm" variant="outline" icon="next" disabled={busy} onPress={() => void rotateAccount(selected.provider)}>Next ready</Button>
+            </Row>
+            {selected.credential.type !== 'cli' && selected.envKey ? (
+              <Stack gap="xs">
+                <Input label={selected.credential.type === 'orca' ? 'Replace key (Orca secret)' : 'Store key in Orca secrets'} type="password" value={read(accountKeyDraft)} placeholder="Paste the API key" disabled={busy || protection === 'unavailable'} onChange={(value) => set(accountKeyDraft, value)}
+                  onSubmit={() => { const value = read(accountKeyDraft); if (value.trim()) void accountAction(() => plugin.request('accounts.setKey', { account: selected.id, value }), `Saved the key for ${selected.label}. It stays hidden.`).then(() => set(accountKeyDraft, '')) }} />
+                {selected.credential.type === 'env' ? <Text muted size="xs">{`Today this account reads ${selected.envKey} from free-api-hub/.env (CLI and MCP). Saving here moves it to Orca secrets for the panel.`}</Text> : null}
+              </Stack>
+            ) : <Text muted size="xs">This account signs in through its CLI. The panel shows how, but never stores or runs it.</Text>}
+            <Collapsible title="Login info">{loginInfo(provider)}</Collapsible>
+          </Stack>
+        </Card>
+      ) : items.length ? <Text muted size="xs">Select an account to use it, record usage, reset it or rotate to the next ready one.</Text> : null}
+      {notice ? <Text size="sm" tone={notice.tone}>{notice.text}</Text> : null}
+      <Collapsible title="Add an account" description="Several accounts per provider, each with its own key and quota timer" defaultOpen={!items.length}>
+        <Stack gap="sm">
+          <Select label="Provider" value={read(addProvider)} placeholder="Choose a provider" options={[...state.providers].sort((a, b) => a.name.localeCompare(b.name)).map((item) => ({ value: item.id, label: `${item.name} (${item.kind === 'cli' ? 'CLI login' : item.kind === 'oauth' ? 'OAuth token' : 'API key'})` }))} onChange={(value) => { set(addProvider, value); set(addKey, '') }} />
+          <Input label="Label" value={read(addLabel)} placeholder="e.g. Work, Personal" onChange={(value) => set(addLabel, value)} />
+          {adding && adding.kind !== 'cli' ? <Input label="API key (saved in Orca secrets)" type="password" value={read(addKey)} placeholder="Paste the key" disabled={protection === 'unavailable'} onChange={(value) => set(addKey, value)} onSubmit={() => void addPanelAccount()} /> : null}
+          {adding?.kind === 'cli' ? loginInfo(adding) : null}
+          <Button icon="add" disabled={busy || !adding || (adding.kind !== 'cli' && !read(addKey).trim())} onPress={() => void addPanelAccount()}>{busy ? 'Saving…' : 'Add account'}</Button>
+        </Stack>
+      </Collapsible>
+    </Stack>
+  )
+}
+
+// ---------- about (a Catalog section) ----------
+
+function aboutContent(): OrcaNode {
   const page = read(catalogPage)
   const counts = page?.counts
   const date = page?.generatedAt ? page.generatedAt.slice(0, 10) : 'unknown'
@@ -643,7 +820,10 @@ Run these in the \`free-api-hub\` folder:
 \`node cli/hub.mjs list | search <words> | show <id> | pick <task> | stacks | env <stack> | check --all | doctor\` — add \`--json\` for machine output.
 
 ### MCP tools
-\`free_apis_search\`, \`free_apis_get\`, \`free_apis_pick\`, \`free_apis_capabilities\`, \`free_apis_stacks\`, \`free_apis_check\`, \`free_apis_categories\` — Orca registers them as the \`free-api-hub\` MCP server (\`orca mcp list\`).
+\`free_apis_search\`, \`free_apis_get\`, \`free_apis_pick\`, \`free_apis_capabilities\`, \`free_apis_stacks\`, \`free_apis_check\`, \`free_apis_categories\`, \`free_apis_accounts\`, \`free_apis_account_next\`, \`free_apis_account_mark\`, \`free_apis_account_paths\` — 11 tools that Orca registers as the \`free-api-hub\` MCP server (\`orca mcp list\`).
+
+### Accounts
+\`node cli/hub.mjs account paths | discover --import | add <provider> --key … | list | next <provider> | mark <account> | auto <provider> | env <provider> --shell\`. The store is \`~/.free-api-hub/accounts.json\`; it never holds a key. See docs/ACCOUNTS.md.
 
 ### Free tiers change
 Limits, prices and terms move without notice. A failed probe can be your network, not the API. Check the linked source before you rely on an API in production.`
@@ -652,17 +832,20 @@ Limits, prices and terms move without notice. A failed probe can be your network
 
 // ---------- panel ----------
 
+const TABS = ['Catalog', 'Stacks', 'Health', 'Keys', 'Accounts']
+
 export default function Panel() {
-  const activeTab = read(tab)
+  // A tab remembered from an older layout (the About tab is now a Catalog section) falls back to Catalog.
+  const activeTab = TABS.includes(read(tab)) ? read(tab) : 'Catalog'
   return (
     <Stack gap="md">
       {header()}
       <Tabs label="Free API Hub sections" value={activeTab} onChange={(value) => set(tab, value)}>
-        <Tab value="Catalog" label="Catalog">{activeTab === 'Catalog' ? catalogTab() : null}</Tab>
+        <Tab value="Catalog" label="APIs">{activeTab === 'Catalog' ? catalogTab() : null}</Tab>
         <Tab value="Stacks" label="Stacks">{activeTab === 'Stacks' ? stacksTab() : null}</Tab>
         <Tab value="Health" label="Health">{activeTab === 'Health' ? healthTab() : null}</Tab>
         <Tab value="Keys" label="Keys">{activeTab === 'Keys' ? keysTab() : null}</Tab>
-        <Tab value="About" label="About">{activeTab === 'About' ? aboutTab() : null}</Tab>
+        <Tab value="Accounts" label="Accounts">{activeTab === 'Accounts' ? accountsTab() : null}</Tab>
       </Tabs>
     </Stack>
   )

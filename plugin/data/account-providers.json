@@ -1,0 +1,1520 @@
+{
+  "version": 1,
+  "providers": [
+    {
+      "id": "github",
+      "name": "GitHub",
+      "kind": "cli",
+      "cli": "gh",
+      "apiIds": [
+        "github-rest"
+      ],
+      "envKey": "GITHUB_TOKEN",
+      "auth": "cli",
+      "signupUrl": "https://github.com/signup",
+      "homepage": "https://github.com/",
+      "login": {
+        "command": [
+          "gh",
+          "auth",
+          "login",
+          "--web",
+          "--git-protocol",
+          "https"
+        ],
+        "status": [
+          "gh",
+          "auth",
+          "status"
+        ],
+        "token": [
+          "gh",
+          "auth",
+          "token"
+        ]
+      },
+      "paths": {
+        "win32": [
+          "%APPDATA%\\GitHub CLI\\hosts.yml",
+          "%USERPROFILE%\\.config\\gh\\hosts.yml"
+        ],
+        "darwin": [
+          "$XDG_CONFIG_HOME/gh/hosts.yml",
+          "~/.config/gh/hosts.yml"
+        ],
+        "linux": [
+          "$XDG_CONFIG_HOME/gh/hosts.yml",
+          "~/.config/gh/hosts.yml"
+        ]
+      },
+      "extract": [
+        {
+          "path": "~/.config/gh/hosts.yml",
+          "format": "yaml-line",
+          "key": "oauth_token",
+          "importable": true
+        },
+        {
+          "path": "%APPDATA%\\GitHub CLI\\hosts.yml",
+          "format": "yaml-line",
+          "key": "oauth_token",
+          "importable": true
+        }
+      ],
+      "tokenImportable": true,
+      "defaultWindow": {
+        "unit": "hour",
+        "limit": 5000
+      },
+      "notes": "GitHub REST quota resets hourly (5,000/hour authenticated). Token source: `gh auth token` (works with the OS keyring); hosts.yml holds oauth_token only when gh stores it in plain text."
+    },
+    {
+      "id": "codex",
+      "name": "OpenAI Codex CLI",
+      "kind": "cli",
+      "cli": "codex",
+      "apiIds": [],
+      "envKey": "OPENAI_API_KEY",
+      "auth": "cli",
+      "signupUrl": "https://platform.openai.com/signup",
+      "homepage": "https://github.com/openai/codex",
+      "login": {
+        "command": [
+          "codex",
+          "login"
+        ],
+        "status": [
+          "codex",
+          "login",
+          "status"
+        ],
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.codex\\auth.json"
+        ],
+        "darwin": [
+          "$CODEX_HOME/auth.json",
+          "~/.codex/auth.json"
+        ],
+        "linux": [
+          "$CODEX_HOME/auth.json",
+          "~/.codex/auth.json"
+        ]
+      },
+      "extract": [
+        {
+          "path": "~/.codex/auth.json",
+          "format": "json",
+          "pointer": "/OPENAI_API_KEY",
+          "importable": true
+        },
+        {
+          "path": "~/.codex/auth.json",
+          "format": "json",
+          "pointer": "/tokens/access_token",
+          "importable": false
+        }
+      ],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "5h",
+        "limit": 0
+      },
+      "notes": "Source: ~/.codex/auth.json. An OPENAI_API_KEY field there is a real API key and can be imported. tokens.access_token is a ChatGPT sign-in session token: detected only, never copied, because it is not an API key and copying it widens its exposure."
+    },
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "kind": "cli",
+      "cli": "claude",
+      "apiIds": [],
+      "envKey": "ANTHROPIC_API_KEY",
+      "auth": "cli",
+      "signupUrl": "https://console.anthropic.com/",
+      "homepage": "https://claude.com/claude-code",
+      "login": {
+        "command": [
+          "claude",
+          "setup-token"
+        ],
+        "status": null,
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.claude\\.credentials.json"
+        ],
+        "darwin": [
+          "$CLAUDE_CONFIG_DIR/.credentials.json",
+          "~/.claude/.credentials.json"
+        ],
+        "linux": [
+          "$CLAUDE_CONFIG_DIR/.credentials.json",
+          "~/.claude/.credentials.json"
+        ]
+      },
+      "extract": [
+        {
+          "path": "~/.claude/.credentials.json",
+          "format": "json",
+          "pointer": "/claudeAiOauth/accessToken",
+          "importable": false
+        }
+      ],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "5h",
+        "limit": 0
+      },
+      "notes": "Source: ~/.claude/.credentials.json (claudeAiOauth.accessToken; on macOS the Keychain). It is a subscription sign-in token, not an API key: detected only, never copied. `claude setup-token` creates a long-lived token for the CLI itself. For the API, create a key in the Anthropic Console and add it with `account add claude --key`."
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini CLI",
+      "kind": "cli",
+      "cli": "gemini",
+      "apiIds": [],
+      "envKey": "GEMINI_API_KEY",
+      "auth": "cli",
+      "signupUrl": "https://aistudio.google.com/apikey",
+      "homepage": "https://github.com/google-gemini/gemini-cli",
+      "login": {
+        "command": [
+          "gemini"
+        ],
+        "status": null,
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.gemini\\oauth_creds.json"
+        ],
+        "darwin": [
+          "~/.gemini/oauth_creds.json"
+        ],
+        "linux": [
+          "~/.gemini/oauth_creds.json"
+        ]
+      },
+      "extract": [
+        {
+          "path": "~/.gemini/oauth_creds.json",
+          "format": "json",
+          "pointer": "/access_token",
+          "importable": false
+        }
+      ],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "day",
+        "limit": 0
+      },
+      "notes": "Source: ~/.gemini/oauth_creds.json (Google sign-in; access_token is short-lived OAuth). Detected only, never copied. The Gemini CLI signs in on first run. For API calls use an AI Studio key (provider google-ai-studio)."
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "kind": "cli",
+      "cli": "opencode",
+      "apiIds": [
+        "openrouter-free"
+      ],
+      "envKey": "OPENROUTER_API_KEY",
+      "auth": "cli",
+      "signupUrl": "https://openrouter.ai/sign-up",
+      "homepage": "https://opencode.ai/",
+      "login": {
+        "command": [
+          "opencode",
+          "auth",
+          "login"
+        ],
+        "status": [
+          "opencode",
+          "auth",
+          "list"
+        ],
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.local\\share\\opencode\\auth.json"
+        ],
+        "darwin": [
+          "$XDG_DATA_HOME/opencode/auth.json",
+          "~/.local/share/opencode/auth.json"
+        ],
+        "linux": [
+          "$XDG_DATA_HOME/opencode/auth.json",
+          "~/.local/share/opencode/auth.json"
+        ]
+      },
+      "extract": [
+        {
+          "path": "~/.local/share/opencode/auth.json",
+          "format": "json",
+          "key": "openrouter.key",
+          "importable": true
+        }
+      ],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "day",
+        "limit": 0
+      },
+      "notes": "Source: ~/.local/share/opencode/auth.json, one entry per provider ({ \"openrouter\": { \"type\": \"api\", \"key\": ... } }). The OpenRouter API key is importable; other provider entries are provider-specific and listed by `opencode auth list`."
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot",
+      "kind": "cli",
+      "cli": "gh",
+      "apiIds": [],
+      "envKey": "GITHUB_TOKEN",
+      "auth": "cli",
+      "signupUrl": "https://github.com/features/copilot",
+      "homepage": "https://github.com/features/copilot",
+      "login": {
+        "command": [
+          "gh",
+          "auth",
+          "login",
+          "--web"
+        ],
+        "status": [
+          "gh",
+          "auth",
+          "status"
+        ],
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%LOCALAPPDATA%\\github-copilot\\apps.json",
+          "%APPDATA%\\GitHub CLI\\hosts.yml"
+        ],
+        "darwin": [
+          "~/.config/github-copilot/apps.json",
+          "~/.config/gh/hosts.yml"
+        ],
+        "linux": [
+          "~/.config/github-copilot/apps.json",
+          "~/.config/gh/hosts.yml"
+        ]
+      },
+      "extract": [
+        {
+          "path": "~/.config/github-copilot/apps.json",
+          "format": "json",
+          "pointer": "",
+          "importable": false
+        }
+      ],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "Copilot signs in through GitHub. apps.json holds Copilot editor OAuth tokens: detected only, never copied. Use the github provider for a GITHUB_TOKEN."
+    },
+    {
+      "id": "huggingface",
+      "name": "Hugging Face",
+      "kind": "cli",
+      "cli": "hf",
+      "apiIds": [
+        "huggingface-inference"
+      ],
+      "envKey": "HF_TOKEN",
+      "auth": "cli",
+      "signupUrl": "https://huggingface.co/join",
+      "homepage": "https://huggingface.co/",
+      "login": {
+        "command": [
+          "hf",
+          "auth",
+          "login"
+        ],
+        "status": [
+          "hf",
+          "auth",
+          "whoami"
+        ],
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.cache\\huggingface\\token"
+        ],
+        "darwin": [
+          "$HF_HOME/token",
+          "~/.cache/huggingface/token"
+        ],
+        "linux": [
+          "$HF_HOME/token",
+          "~/.cache/huggingface/token"
+        ]
+      },
+      "extract": [
+        {
+          "path": "~/.cache/huggingface/token",
+          "format": "text",
+          "importable": true
+        }
+      ],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "Source: ~/.cache/huggingface/token (plain text user access token written by `hf auth login`). Free users get $0.10 monthly inference credits."
+    },
+    {
+      "id": "npm",
+      "name": "npm",
+      "kind": "cli",
+      "cli": "npm",
+      "apiIds": [],
+      "envKey": "NPM_TOKEN",
+      "auth": "cli",
+      "signupUrl": "https://www.npmjs.com/signup",
+      "homepage": "https://www.npmjs.com/",
+      "login": {
+        "command": [
+          "npm",
+          "login"
+        ],
+        "status": [
+          "npm",
+          "whoami"
+        ],
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.npmrc"
+        ],
+        "darwin": [
+          "~/.npmrc"
+        ],
+        "linux": [
+          "~/.npmrc"
+        ]
+      },
+      "extract": [
+        {
+          "path": "~/.npmrc",
+          "format": "ini",
+          "key": "//registry.npmjs.org/:_authToken",
+          "importable": true
+        }
+      ],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "Source: ~/.npmrc line //registry.npmjs.org/:_authToken=... written by `npm login`."
+    },
+    {
+      "id": "docker",
+      "name": "Docker Hub",
+      "kind": "cli",
+      "cli": "docker",
+      "apiIds": [
+        "docker-hub"
+      ],
+      "envKey": "DOCKERHUB_TOKEN",
+      "auth": "cli",
+      "signupUrl": "https://hub.docker.com/signup",
+      "homepage": "https://hub.docker.com/",
+      "login": {
+        "command": [
+          "docker",
+          "login"
+        ],
+        "status": null,
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.docker\\config.json"
+        ],
+        "darwin": [
+          "$DOCKER_CONFIG/config.json",
+          "~/.docker/config.json"
+        ],
+        "linux": [
+          "$DOCKER_CONFIG/config.json",
+          "~/.docker/config.json"
+        ]
+      },
+      "extract": [
+        {
+          "path": "~/.docker/config.json",
+          "format": "json",
+          "pointer": "/auths/https:~1~1index.docker.io~1v1~1/auth",
+          "importable": false
+        }
+      ],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "hour",
+        "limit": 0
+      },
+      "notes": "Source: ~/.docker/config.json. Usually a credential helper (credsStore) holds the secret; an inline auths entry is base64 user:password, so it is detected only. Create a personal access token on Docker Hub for DOCKERHUB_TOKEN."
+    },
+    {
+      "id": "gcloud",
+      "name": "Google Cloud CLI",
+      "kind": "cli",
+      "cli": "gcloud",
+      "apiIds": [],
+      "envKey": "GOOGLE_CLOUD_API_KEY",
+      "auth": "cli",
+      "signupUrl": "https://console.cloud.google.com/",
+      "homepage": "https://cloud.google.com/sdk",
+      "login": {
+        "command": [
+          "gcloud",
+          "auth",
+          "login"
+        ],
+        "status": [
+          "gcloud",
+          "auth",
+          "list"
+        ],
+        "token": [
+          "gcloud",
+          "auth",
+          "print-access-token"
+        ]
+      },
+      "paths": {
+        "win32": [
+          "%APPDATA%\\gcloud\\application_default_credentials.json",
+          "%APPDATA%\\gcloud\\credentials.db"
+        ],
+        "darwin": [
+          "$CLOUDSDK_CONFIG/application_default_credentials.json",
+          "~/.config/gcloud/application_default_credentials.json"
+        ],
+        "linux": [
+          "$CLOUDSDK_CONFIG/application_default_credentials.json",
+          "~/.config/gcloud/application_default_credentials.json"
+        ]
+      },
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "`gcloud auth print-access-token` gives a one-hour OAuth token, not an API key, so it is not imported into GOOGLE_CLOUD_API_KEY. The ADC file holds a refresh token: detected only. Create an API key in the Cloud console."
+    },
+    {
+      "id": "azure",
+      "name": "Azure CLI",
+      "kind": "cli",
+      "cli": "az",
+      "apiIds": [],
+      "envKey": "AZURE_ACCESS_TOKEN",
+      "auth": "cli",
+      "signupUrl": "https://azure.microsoft.com/free/",
+      "homepage": "https://learn.microsoft.com/cli/azure/",
+      "login": {
+        "command": [
+          "az",
+          "login"
+        ],
+        "status": [
+          "az",
+          "account",
+          "show"
+        ],
+        "token": [
+          "az",
+          "account",
+          "get-access-token",
+          "--query",
+          "accessToken",
+          "-o",
+          "tsv"
+        ]
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.azure\\msal_token_cache.json",
+          "%USERPROFILE%\\.azure\\msal_token_cache.bin"
+        ],
+        "darwin": [
+          "$AZURE_CONFIG_DIR/msal_token_cache.json",
+          "~/.azure/msal_token_cache.json"
+        ],
+        "linux": [
+          "$AZURE_CONFIG_DIR/msal_token_cache.json",
+          "~/.azure/msal_token_cache.json"
+        ]
+      },
+      "extract": [],
+      "tokenImportable": true,
+      "defaultWindow": {
+        "unit": "hour",
+        "limit": 0
+      },
+      "notes": "Token source: `az account get-access-token` (about one hour). The MSAL cache holds refresh tokens: detected only. An imported AZURE_ACCESS_TOKEN expires; re-import when it does."
+    },
+    {
+      "id": "aws",
+      "name": "AWS CLI",
+      "kind": "cli",
+      "cli": "aws",
+      "apiIds": [],
+      "envKey": null,
+      "auth": "cli",
+      "signupUrl": "https://portal.aws.amazon.com/billing/signup",
+      "homepage": "https://aws.amazon.com/cli/",
+      "login": {
+        "command": [
+          "aws",
+          "sso",
+          "login"
+        ],
+        "status": [
+          "aws",
+          "sts",
+          "get-caller-identity"
+        ],
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.aws\\credentials",
+          "%USERPROFILE%\\.aws\\config"
+        ],
+        "darwin": [
+          "~/.aws/credentials",
+          "~/.aws/config"
+        ],
+        "linux": [
+          "~/.aws/credentials",
+          "~/.aws/config"
+        ]
+      },
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "Sources: ~/.aws/credentials and ~/.aws/config. AWS SDKs read them directly, so nothing is imported; the hub only reports whether they exist."
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare Wrangler",
+      "kind": "cli",
+      "cli": "wrangler",
+      "apiIds": [
+        "cloudflare-workers-ai"
+      ],
+      "envKey": "CLOUDFLARE_API_TOKEN",
+      "auth": "cli",
+      "signupUrl": "https://dash.cloudflare.com/sign-up",
+      "homepage": "https://developers.cloudflare.com/workers/wrangler/",
+      "login": {
+        "command": [
+          "wrangler",
+          "login"
+        ],
+        "status": [
+          "wrangler",
+          "whoami"
+        ],
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.wrangler\\config\\default.toml",
+          "%APPDATA%\\xdg.config\\.wrangler\\config\\default.toml"
+        ],
+        "darwin": [
+          "$XDG_CONFIG_HOME/.wrangler/config/default.toml",
+          "~/.wrangler/config/default.toml",
+          "~/.config/.wrangler/config/default.toml"
+        ],
+        "linux": [
+          "$XDG_CONFIG_HOME/.wrangler/config/default.toml",
+          "~/.wrangler/config/default.toml",
+          "~/.config/.wrangler/config/default.toml"
+        ]
+      },
+      "extract": [
+        {
+          "path": "~/.wrangler/config/default.toml",
+          "format": "ini",
+          "key": "oauth_token",
+          "importable": false
+        }
+      ],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "day",
+        "limit": 10000
+      },
+      "notes": "Source: wrangler default.toml (oauth_token from `wrangler login`): detected only, it is a Wrangler OAuth token. Create an API token at https://dash.cloudflare.com/profile/api-tokens for CLOUDFLARE_API_TOKEN. Workers AI free: 10,000 Neurons/day."
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "kind": "cli",
+      "cli": "vercel",
+      "apiIds": [],
+      "envKey": null,
+      "auth": "cli",
+      "signupUrl": "https://vercel.com/signup",
+      "homepage": "https://vercel.com/",
+      "login": {
+        "command": [
+          "vercel",
+          "login"
+        ],
+        "status": [
+          "vercel",
+          "whoami"
+        ],
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%APPDATA%\\com.vercel.cli\\auth.json",
+          "%APPDATA%\\com.vercel.cli\\Data\\auth.json"
+        ],
+        "darwin": [
+          "~/Library/Application Support/com.vercel.cli/auth.json"
+        ],
+        "linux": [
+          "$XDG_DATA_HOME/com.vercel.cli/auth.json",
+          "~/.local/share/com.vercel.cli/auth.json"
+        ]
+      },
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "Source: com.vercel.cli/auth.json written by `vercel login`. The CLI reads it itself; detected only."
+    },
+    {
+      "id": "netlify",
+      "name": "Netlify",
+      "kind": "cli",
+      "cli": "netlify",
+      "apiIds": [],
+      "envKey": null,
+      "auth": "cli",
+      "signupUrl": "https://app.netlify.com/signup",
+      "homepage": "https://www.netlify.com/",
+      "login": {
+        "command": [
+          "netlify",
+          "login"
+        ],
+        "status": [
+          "netlify",
+          "status"
+        ],
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%APPDATA%\\netlify\\Config\\config.json",
+          "%USERPROFILE%\\.netlify\\config.json"
+        ],
+        "darwin": [
+          "~/.config/netlify/config.json",
+          "~/.netlify/config.json"
+        ],
+        "linux": [
+          "~/.config/netlify/config.json",
+          "~/.netlify/config.json"
+        ]
+      },
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "Source: netlify config.json written by `netlify login`; detected only."
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "kind": "cli",
+      "cli": "supabase",
+      "apiIds": [],
+      "envKey": null,
+      "auth": "cli",
+      "signupUrl": "https://supabase.com/dashboard/sign-up",
+      "homepage": "https://supabase.com/",
+      "login": {
+        "command": [
+          "supabase",
+          "login"
+        ],
+        "status": [
+          "supabase",
+          "projects",
+          "list"
+        ],
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.supabase\\access-token"
+        ],
+        "darwin": [
+          "~/.supabase/access-token"
+        ],
+        "linux": [
+          "~/.supabase/access-token"
+        ]
+      },
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "Source: ~/.supabase/access-token (or the OS keyring) written by `supabase login`; detected only."
+    },
+    {
+      "id": "fly",
+      "name": "Fly.io",
+      "kind": "cli",
+      "cli": "flyctl",
+      "apiIds": [],
+      "envKey": null,
+      "auth": "cli",
+      "signupUrl": "https://fly.io/app/sign-up",
+      "homepage": "https://fly.io/",
+      "login": {
+        "command": [
+          "flyctl",
+          "auth",
+          "login"
+        ],
+        "status": [
+          "flyctl",
+          "auth",
+          "whoami"
+        ],
+        "token": [
+          "flyctl",
+          "auth",
+          "token"
+        ]
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.fly\\config.yml"
+        ],
+        "darwin": [
+          "~/.fly/config.yml"
+        ],
+        "linux": [
+          "~/.fly/config.yml"
+        ]
+      },
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "Source: ~/.fly/config.yml (access_token) written by `flyctl auth login`; `flyctl auth token` prints it. No env key is assigned, so nothing is imported."
+    },
+    {
+      "id": "railway",
+      "name": "Railway",
+      "kind": "cli",
+      "cli": "railway",
+      "apiIds": [],
+      "envKey": null,
+      "auth": "cli",
+      "signupUrl": "https://railway.com/",
+      "homepage": "https://railway.com/",
+      "login": {
+        "command": [
+          "railway",
+          "login"
+        ],
+        "status": [
+          "railway",
+          "whoami"
+        ],
+        "token": null
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\.railway\\config.json"
+        ],
+        "darwin": [
+          "~/.railway/config.json"
+        ],
+        "linux": [
+          "~/.railway/config.json"
+        ]
+      },
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "Source: ~/.railway/config.json written by `railway login`; detected only."
+    },
+    {
+      "id": "heroku",
+      "name": "Heroku",
+      "kind": "cli",
+      "cli": "heroku",
+      "apiIds": [],
+      "envKey": null,
+      "auth": "cli",
+      "signupUrl": "https://signup.heroku.com/",
+      "homepage": "https://www.heroku.com/",
+      "login": {
+        "command": [
+          "heroku",
+          "login"
+        ],
+        "status": [
+          "heroku",
+          "auth:whoami"
+        ],
+        "token": [
+          "heroku",
+          "auth:token"
+        ]
+      },
+      "paths": {
+        "win32": [
+          "%USERPROFILE%\\_netrc"
+        ],
+        "darwin": [
+          "~/.netrc"
+        ],
+        "linux": [
+          "~/.netrc"
+        ]
+      },
+      "extract": [
+        {
+          "path": "~/.netrc",
+          "format": "netrc",
+          "key": "api.heroku.com",
+          "importable": false
+        }
+      ],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "Source: ~/.netrc (%USERPROFILE%\\_netrc on Windows), machine api.heroku.com; `heroku auth:token` prints it. No env key is assigned, so nothing is imported."
+    },
+    {
+      "id": "cerebras-inference",
+      "name": "Cerebras Inference",
+      "kind": "api-key",
+      "apiIds": [
+        "cerebras-inference"
+      ],
+      "envKey": "CEREBRAS_API_KEY",
+      "auth": "api-key",
+      "signupUrl": "https://cloud.cerebras.ai/",
+      "homepage": "https://www.cerebras.ai/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"free developer limits vary by model/account\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the CEREBRAS_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "cloudflare-workers-ai",
+      "name": "Cloudflare Workers AI",
+      "kind": "api-key",
+      "apiIds": [
+        "cloudflare-workers-ai"
+      ],
+      "envKey": "CLOUDFLARE_API_TOKEN",
+      "auth": "bearer",
+      "signupUrl": "https://dash.cloudflare.com/sign-up",
+      "homepage": "https://www.cloudflare.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "day",
+        "limit": 10000
+      },
+      "notes": "Default window parsed from the catalog free tier: \"10,000 Neurons/day on Workers Free\". Credential source: the CLOUDFLARE_API_TOKEN env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "cohere-trial",
+      "name": "Cohere Trial API",
+      "kind": "api-key",
+      "apiIds": [
+        "cohere-trial"
+      ],
+      "envKey": "COHERE_API_KEY",
+      "auth": "api-key",
+      "signupUrl": "https://dashboard.cohere.com/welcome/register",
+      "homepage": "https://cohere.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"trial rate limits vary by endpoint\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the COHERE_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "google-ai-studio",
+      "name": "Google AI Studio / Gemini",
+      "kind": "api-key",
+      "apiIds": [
+        "google-ai-studio"
+      ],
+      "envKey": "GEMINI_API_KEY",
+      "auth": "api-key",
+      "signupUrl": "https://aistudio.google.com/",
+      "homepage": "https://aistudio.google.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"varies by model/project; see rate-limit dashboard\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the GEMINI_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "groq",
+      "name": "GroqCloud",
+      "kind": "api-key",
+      "apiIds": [
+        "groq"
+      ],
+      "envKey": "GROQ_API_KEY",
+      "auth": "api-key",
+      "signupUrl": "https://console.groq.com/",
+      "homepage": "https://groq.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"per-model RPM/RPD/TPM/TPD; account-specific\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the GROQ_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "mistral-api",
+      "name": "Mistral API",
+      "kind": "api-key",
+      "apiIds": [
+        "mistral-api"
+      ],
+      "envKey": "MISTRAL_API_KEY",
+      "auth": "bearer",
+      "signupUrl": "https://console.mistral.ai/",
+      "homepage": "https://mistral.ai/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"Free API mode limits vary by organization/model\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the MISTRAL_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "nvidia-nim",
+      "name": "NVIDIA NIM API Catalog",
+      "kind": "api-key",
+      "apiIds": [
+        "nvidia-nim"
+      ],
+      "envKey": "NVIDIA_API_KEY",
+      "auth": "bearer",
+      "signupUrl": "https://build.nvidia.com/",
+      "homepage": "https://build.nvidia.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"evaluation credits/limits vary; recurring allowance not published\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the NVIDIA_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "openrouter-free",
+      "name": "OpenRouter Free Models",
+      "kind": "api-key",
+      "apiIds": [
+        "openrouter-free"
+      ],
+      "envKey": "OPENROUTER_API_KEY",
+      "auth": "bearer",
+      "signupUrl": "https://openrouter.ai/sign-up",
+      "homepage": "https://openrouter.ai/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"free-model rate limits vary; account limits endpoint\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the OPENROUTER_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "sambanova-cloud",
+      "name": "SambaNova Cloud API",
+      "kind": "api-key",
+      "apiIds": [
+        "sambanova-cloud"
+      ],
+      "envKey": "SAMBANOVA_API_KEY",
+      "auth": "api-key",
+      "signupUrl": "https://cloud.sambanova.ai/",
+      "homepage": "https://sambanova.ai/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"free recurring quota not published\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the SAMBANOVA_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "stackexchange",
+      "name": "Stack Exchange API",
+      "kind": "api-key",
+      "apiIds": [
+        "stackexchange"
+      ],
+      "envKey": "STACKEXCHANGE_KEY",
+      "auth": "query-key",
+      "signupUrl": "https://stackapps.com/apps/oauth/register",
+      "homepage": "https://stackexchange.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"300 requests/day without key; quota-based\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the STACKEXCHANGE_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "giphy",
+      "name": "GIPHY API",
+      "kind": "api-key",
+      "apiIds": [
+        "giphy"
+      ],
+      "envKey": "GIPHY_API_KEY",
+      "auth": "api-key",
+      "signupUrl": "https://developers.giphy.com/dashboard/",
+      "homepage": "https://giphy.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"limits vary by key tier\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the GIPHY_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "nasa",
+      "name": "NASA Open APIs",
+      "kind": "api-key",
+      "apiIds": [
+        "nasa"
+      ],
+      "envKey": "NASA_API_KEY",
+      "auth": "query-key",
+      "signupUrl": "https://api.nasa.gov/",
+      "homepage": "https://www.nasa.gov/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"DEMO_KEY small test quota; registered key quota varies\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the NASA_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "pexels",
+      "name": "Pexels API",
+      "kind": "api-key",
+      "apiIds": [
+        "pexels"
+      ],
+      "envKey": "PEXELS_API_KEY",
+      "auth": "api-key",
+      "signupUrl": "https://www.pexels.com/api/new/",
+      "homepage": "https://www.pexels.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "hour",
+        "limit": 200
+      },
+      "notes": "Default window parsed from the catalog free tier: \"200 requests/hour and 20,000/month default\". Credential source: the PEXELS_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "unsplash",
+      "name": "Unsplash API",
+      "kind": "api-key",
+      "apiIds": [
+        "unsplash"
+      ],
+      "envKey": "UNSPLASH_ACCESS_KEY",
+      "auth": "bearer",
+      "signupUrl": "https://unsplash.com/oauth/applications",
+      "homepage": "https://unsplash.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "hour",
+        "limit": 50
+      },
+      "notes": "Default window parsed from the catalog free tier: \"50 requests/hour demo; production quota by approval\". Credential source: the UNSPLASH_ACCESS_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "geoapify",
+      "name": "Geoapify Geocoding API",
+      "kind": "api-key",
+      "apiIds": [
+        "geoapify"
+      ],
+      "envKey": "GEOAPIFY_API_KEY",
+      "auth": "query-key",
+      "signupUrl": "https://myprojects.geoapify.com/register",
+      "homepage": "https://www.geoapify.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "day",
+        "limit": 3000
+      },
+      "notes": "Default window parsed from the catalog free tier: \"3,000 credits/day recurring\". Credential source: the GEOAPIFY_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "openweathermap",
+      "name": "OpenWeather Current Weather",
+      "kind": "api-key",
+      "apiIds": [
+        "openweathermap"
+      ],
+      "envKey": "OPENWEATHER_API_KEY",
+      "auth": "query-key",
+      "signupUrl": "https://home.openweathermap.org/users/sign_up",
+      "homepage": "https://openweathermap.org/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "day",
+        "limit": 1000
+      },
+      "notes": "Default window parsed from the catalog free tier: \"1,000 calls/day on One Call; other free plan limits vary\". Credential source: the OPENWEATHER_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "libraries-io",
+      "name": "Libraries.io API",
+      "kind": "api-key",
+      "apiIds": [
+        "libraries-io"
+      ],
+      "envKey": "LIBRARIES_IO_API_KEY",
+      "auth": "query-key",
+      "signupUrl": "https://libraries.io/login",
+      "homepage": "https://libraries.io/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"free API allowance not published\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the LIBRARIES_IO_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "alpha-vantage",
+      "name": "Alpha Vantage",
+      "kind": "api-key",
+      "apiIds": [
+        "alpha-vantage"
+      ],
+      "envKey": "ALPHAVANTAGE_API_KEY",
+      "auth": "query-key",
+      "signupUrl": "https://www.alphavantage.co/support/#api-key",
+      "homepage": "https://www.alphavantage.co/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "day",
+        "limit": 25
+      },
+      "notes": "Default window parsed from the catalog free tier: \"25 requests/day free key\". Credential source: the ALPHAVANTAGE_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "coingecko",
+      "name": "CoinGecko API Demo",
+      "kind": "api-key",
+      "apiIds": [
+        "coingecko"
+      ],
+      "envKey": "COINGECKO_DEMO_API_KEY",
+      "auth": "demo-key",
+      "signupUrl": "https://www.coingecko.com/en/api/pricing",
+      "homepage": "https://www.coingecko.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "minute",
+        "limit": 30
+      },
+      "notes": "Default window parsed from the catalog free tier: \"30 calls/minute on Demo plan\". Credential source: the COINGECKO_DEMO_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "deepl",
+      "name": "DeepL API Free",
+      "kind": "api-key",
+      "apiIds": [
+        "deepl"
+      ],
+      "envKey": "DEEPL_AUTH_KEY",
+      "auth": "bearer",
+      "signupUrl": "https://www.deepl.com/pro#developer",
+      "homepage": "https://www.deepl.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 500000
+      },
+      "notes": "Default window parsed from the catalog free tier: \"500,000 characters/month\". Credential source: the DEEPL_AUTH_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "google-cloud-vision",
+      "name": "Google Cloud Vision API",
+      "kind": "api-key",
+      "apiIds": [
+        "google-cloud-vision"
+      ],
+      "envKey": "GOOGLE_CLOUD_API_KEY",
+      "auth": "api-key",
+      "signupUrl": "https://console.cloud.google.com/",
+      "homepage": "https://cloud.google.com/vision",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 1000
+      },
+      "notes": "Default window parsed from the catalog free tier: \"1,000 units/month free for selected features\". Credential source: the GOOGLE_CLOUD_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "perspective-api",
+      "name": "Perspective API",
+      "kind": "api-key",
+      "apiIds": [
+        "perspective-api"
+      ],
+      "envKey": "PERSPECTIVE_API_KEY",
+      "auth": "query-key",
+      "signupUrl": "https://developers.perspectiveapi.com/s/docs-get-started",
+      "homepage": "https://perspectiveapi.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"not published; application required\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the PERSPECTIVE_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "brevo",
+      "name": "Brevo API",
+      "kind": "api-key",
+      "apiIds": [
+        "brevo"
+      ],
+      "envKey": "BREVO_API_KEY",
+      "auth": "api-key",
+      "signupUrl": "https://app.brevo.com/",
+      "homepage": "https://www.brevo.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "day",
+        "limit": 300
+      },
+      "notes": "Default window parsed from the catalog free tier: \"300 emails/day\". Credential source: the BREVO_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "resend",
+      "name": "Resend Email API",
+      "kind": "api-key",
+      "apiIds": [
+        "resend"
+      ],
+      "envKey": "RESEND_API_KEY",
+      "auth": "bearer",
+      "signupUrl": "https://resend.com/signup",
+      "homepage": "https://resend.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 3000
+      },
+      "notes": "Default window parsed from the catalog free tier: \"3,000 emails/month, 100/day\". Credential source: the RESEND_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "telegram-bot",
+      "name": "Telegram Bot API",
+      "kind": "api-key",
+      "apiIds": [
+        "telegram-bot"
+      ],
+      "envKey": "TELEGRAM_BOT_TOKEN",
+      "auth": "bearer",
+      "signupUrl": "https://telegram.org/",
+      "homepage": "https://telegram.org/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"no API fee; anti-spam limits not published\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the TELEGRAM_BOT_TOKEN env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "google-calendar",
+      "name": "Google Calendar API",
+      "kind": "oauth",
+      "apiIds": [
+        "google-calendar"
+      ],
+      "envKey": "GOOGLE_OAUTH_TOKEN",
+      "auth": "oauth",
+      "signupUrl": "https://console.cloud.google.com/",
+      "homepage": "https://calendar.google.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"project-specific API quota; no tier-wide request allowance\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the GOOGLE_OAUTH_TOKEN env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "notion",
+      "name": "Notion API",
+      "kind": "api-key",
+      "apiIds": [
+        "notion"
+      ],
+      "envKey": "NOTION_API_KEY",
+      "auth": "bearer",
+      "signupUrl": "https://www.notion.so/profile/integrations",
+      "homepage": "https://www.notion.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"average 3 requests/second per integration\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the NOTION_API_KEY env var (CLI .env or process env) or an Orca plugin secret."
+    },
+    {
+      "id": "todoist",
+      "name": "Todoist REST API",
+      "kind": "api-key",
+      "apiIds": [
+        "todoist"
+      ],
+      "envKey": "TODOIST_API_TOKEN",
+      "auth": "bearer",
+      "signupUrl": "https://developer.todoist.com/appconsole.html",
+      "homepage": "https://todoist.com/",
+      "login": null,
+      "paths": {},
+      "extract": [],
+      "tokenImportable": false,
+      "defaultWindow": {
+        "unit": "month",
+        "limit": 0
+      },
+      "notes": "No clear quota unit in the catalog (\"limits vary by endpoint; see docs\"); limit 0 means unknown, so the account is never marked exhausted. Set --window/--limit when you know it. Credential source: the TODOIST_API_TOKEN env var (CLI .env or process env) or an Orca plugin secret."
+    }
+  ]
+}
